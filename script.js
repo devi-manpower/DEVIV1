@@ -76,6 +76,9 @@ function initMobileMenu() {
     console.log('Mobile menu initialized');
 }
 
+// Import LanguageManager
+import { LanguageManager } from './js/language.js';
+
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', function() {
     console.log('DOM loaded, initializing mobile menu...');
@@ -111,6 +114,10 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Initialize view toggle functionality
     initViewToggle();
+
+    // Initialize LanguageManager
+    window.languageManager = new LanguageManager();
+    window.languageManager.applyTranslations(); // Apply translations on load
 });
 
 // Stats animation function
@@ -136,7 +143,7 @@ function initStatsAnimation() {
                 
                 // Validate the target value
                 if (!targetValue || isNaN(target) || target <= 0) {
-                    console.warn('Invalid target value for stat:', targetValue);
+                    console.warn('Invalid target for stat:', targetValue);
                     stat.textContent = '0';
                     observer.unobserve(stat);
             return;
@@ -391,4 +398,4 @@ document.addEventListener('DOMContentLoaded', function() {
             window.cookieConsent.closeSettings();
         }
     });
-}); 
+});
