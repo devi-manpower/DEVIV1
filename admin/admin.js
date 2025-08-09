@@ -6,6 +6,42 @@ let currentSection = 'dashboard';
 let currentEditingItem = null;
 let autoSaveTimer = null;
 
+// Quill editor instances
+let pageContentEditor = null;
+let pageContentEditorVn = null;
+let newsContentEditor = null;
+let newsContentEditorVn = null;
+let jobDescriptionEditor = null;
+let jobDescriptionEditorVn = null;
+let jobRequirementsEditor = null;
+let jobRequirementsEditorVn = null;
+let jobBenefitsEditor = null;
+let jobBenefitsEditorVn = null;
+
+
+// Quill toolbar options
+const quillToolbarOptions = [
+    ['bold', 'italic', 'underline', 'strike'],        // toggled buttons
+    ['blockquote', 'code-block'],
+
+    [{ 'header': 1 }, { 'header': 2 }],               // custom button values
+    [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+    [{ 'script': 'sub'}, { 'script': 'super' }],      // superscript/subscript
+    [{ 'indent': '-1'}, { 'indent': '+1' }],          // outdent/indent
+    [{ 'direction': 'rtl' }],                         // text direction
+
+    [{ 'size': ['small', false, 'large', 'huge'] }],  // custom dropdown
+    [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+
+    [{ 'color': [] }, { 'background': [] }],          // dropdown with defaults from theme
+    [{ 'font': [] }],
+    [{ 'align': [] }],
+
+    ['link', 'image', 'video'],
+
+    ['clean']                                         // remove formatting button
+];
+
 // DOM Ready
 document.addEventListener('DOMContentLoaded', function() {
     initializeAdmin();
@@ -191,13 +227,23 @@ function renderPagesList(pages) {
                     <span class="status-badge ${getStatusClass(page.status)}">
                         ${getStatusText(page.status)}
                     </span>
-                    <button class="btn-delete" onclick="event.stopPropagation(); deletePage(${page.id}, '<?php echo htmlspecialchars($page['title']); ?>')" title="Seite löschen">
+                    <button class="btn-delete" onclick="event.stopPropagation(); deletePage(${page.id}, '${escapeHtml(page.title)}')" title="Seite löschen">
                         <i class="fas fa-trash"></i>
                     </button>
                 </div>
             </div>
         `).join('');
     }
+}
+
+// Helper to escape HTML for use in JS strings
+function escapeHtml(unsafe) {
+    return unsafe
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
 
 // Seiten-Editor
@@ -207,6 +253,7 @@ function showPageEditor() {
         editor.style.display = 'block';
         currentEditingItem = null;
         clearPageForm();
+        initQuillEditorsForPage();
     }
 }
 
@@ -216,6 +263,25 @@ function closePageEditor() {
         editor.style.display = 'none';
         currentEditingItem = null;
         loadPages(); // Reload pages list after closing editor
+    }
+}
+
+function initQuillEditorsForPage() {
+    if (!pageContentEditor) {
+        pageContentEditor = new Quill('#page_content_editor', {
+            theme: 'snow',
+            modules: {
+                toolbar: quillToolbarOptions
+            }
+        });
+    }
+    if (!pageContentEditorVn) {
+        pageContentEditorVn = new Quill('#page_content_editor_vn', {
+            theme: 'snow',
+            modules: {
+                toolbar: quillToolbarOptions
+            }
+        });
     }
 }
 
@@ -230,11 +296,13 @@ function editPage(pageId) {
                 document.getElementById('page_id_field').value = pageData.page_id || '';
                 document.getElementById('page_title').value = pageData.title || '';
                 document.getElementById('page_title_vn').value = pageData.title_vn || '';
-                document.getElementById('page_content').value = pageData.content || '';
-                document.getElementById('page_content_vn').value = pageData.content_vn || '';
                 document.getElementById('page_meta_description').value = pageData.meta_description || '';
                 document.getElementById('page_meta_keywords').value = pageData.meta_keywords || '';
                 document.getElementById('page_status').value = pageData.status || 'draft';
+                
+                initQuillEditorsForPage(); // Ensure editors are initialized
+                pageContentEditor.root.innerHTML = pageData.content || '';
+                pageContentEditorVn.root.innerHTML = pageData.content_vn || '';
                 
                 showPageEditor();
             } else {
@@ -251,11 +319,13 @@ function clearPageForm() {
     document.getElementById('page_id_field').value = '';
     document.getElementById('page_title').value = '';
     document.getElementById('page_title_vn').value = '';
-    document.getElementById('page_content').value = '';
-    document.getElementById('page_content_vn').value = '';
     document.getElementById('page_meta_description').value = '';
     document.getElementById('page_meta_keywords').value = '';
     document.getElementById('page_status').value = 'draft';
+    
+    if (pageContentEditor) pageContentEditor.root.innerHTML = '';
+    if (pageContentEditorVn) pageContentEditorVn.root.innerHTML = '';
+    
     currentEditingItem = null;
 }
 
@@ -301,6 +371,7 @@ function showNewsEditor() {
         editor.style.display = 'block';
         currentEditingItem = null;
         clearNewsForm();
+        initQuillEditorsForNews();
     }
 }
 
@@ -312,12 +383,45 @@ function closeNewsEditor() {
     }
 }
 
+function initQuillEditorsForNews() {
+    if (!newsContentEditor) {
+        newsContentEditor = new Quill('#news_content_editor', {
+            theme: 'snow',
+            modules: {
+                toolbar: quillToolbarOptions
+            }
+        });
+    }
+    if (!newsContentEditorVn) {
+        newsContentEditorVn = new Quill('#news_content_editor_vn', {
+            theme: 'snow',
+            modules: {
+                toolbar: quillToolbarOptions
+            }
+        });
+    }
+}
+
 function editNews(newsId) {
     showNotification('News-Daten werden geladen...', 'info');
+    // Example of how to set content for Quill (assuming newsData is fetched)
+    // newsContentEditor.root.innerHTML = newsData.content || '';
+    // newsContentEditorVn.root.innerHTML = newsData.content_vn || '';
+    showNewsEditor();
 }
 
 function clearNewsForm() {
     // Clear form fields
+    document.getElementById('news_title').value = '';
+    document.getElementById('news_excerpt').value = '';
+    if (newsContentEditor) newsContentEditor.root.innerHTML = '';
+    document.getElementById('news_title_vn').value = '';
+    document.getElementById('news_excerpt_vn').value = '';
+    if (newsContentEditorVn) newsContentEditorVn.root.innerHTML = '';
+    document.getElementById('news_category').value = 'Allgemein';
+    document.getElementById('news_image_url').value = '';
+    document.getElementById('news_featured').checked = false;
+    document.getElementById('news_status').value = 'draft';
 }
 
 function deleteNews(newsId, newsTitle) {
@@ -339,6 +443,7 @@ function showJobEditor() {
         editor.style.display = 'block';
         currentEditingItem = null;
         clearJobForm();
+        initQuillEditorsForJob();
     }
 }
 
@@ -350,12 +455,61 @@ function closeJobEditor() {
     }
 }
 
+function initQuillEditorsForJob() {
+    if (!jobDescriptionEditor) {
+        jobDescriptionEditor = new Quill('#job_description_editor', { theme: 'snow', modules: { toolbar: quillToolbarOptions } });
+    }
+    if (!jobDescriptionEditorVn) {
+        jobDescriptionEditorVn = new Quill('#job_description_editor_vn', { theme: 'snow', modules: { toolbar: quillToolbarOptions } });
+    }
+    if (!jobRequirementsEditor) {
+        jobRequirementsEditor = new Quill('#job_requirements_editor', { theme: 'snow', modules: { toolbar: quillToolbarOptions } });
+    }
+    if (!jobRequirementsEditorVn) {
+        jobRequirementsEditorVn = new Quill('#job_requirements_editor_vn', { theme: 'snow', modules: { toolbar: quillToolbarOptions } });
+    }
+    if (!jobBenefitsEditor) {
+        jobBenefitsEditor = new Quill('#job_benefits_editor', { theme: 'snow', modules: { toolbar: quillToolbarOptions } });
+    }
+    if (!jobBenefitsEditorVn) {
+        jobBenefitsEditorVn = new Quill('#job_benefits_editor_vn', { theme: 'snow', modules: { toolbar: quillToolbarOptions } });
+    }
+}
+
 function editJob(jobId) {
     showNotification('Job-Daten werden geladen...', 'info');
+    // Example of how to set content for Quill (assuming jobData is fetched)
+    // jobDescriptionEditor.root.innerHTML = jobData.description || '';
+    // jobDescriptionEditorVn.root.innerHTML = jobData.description_vn || '';
+    // jobRequirementsEditor.root.innerHTML = jobData.requirements || '';
+    // jobRequirementsEditorVn.root.innerHTML = jobData.requirements_vn || '';
+    // jobBenefitsEditor.root.innerHTML = jobData.benefits || '';
+    // jobBenefitsEditorVn.root.innerHTML = jobData.benefits_vn || '';
+    showJobEditor();
 }
 
 function clearJobForm() {
     // Clear form fields
+    document.getElementById('job_title').value = '';
+    document.getElementById('job_company').value = '';
+    document.getElementById('job_location').value = '';
+    document.getElementById('job_salary').value = '';
+    if (jobDescriptionEditor) jobDescriptionEditor.root.innerHTML = '';
+    if (jobRequirementsEditor) jobRequirementsEditor.root.innerHTML = '';
+    if (jobBenefitsEditor) jobBenefitsEditor.root.innerHTML = '';
+
+    document.getElementById('job_title_vn').value = '';
+    document.getElementById('job_company_vn').value = '';
+    document.getElementById('job_location_vn').value = '';
+    document.getElementById('job_salary_vn').value = '';
+    if (jobDescriptionEditorVn) jobDescriptionEditorVn.root.innerHTML = '';
+    if (jobRequirementsEditorVn) jobRequirementsEditorVn.root.innerHTML = '';
+    if (jobBenefitsEditorVn) jobBenefitsEditorVn.root.innerHTML = '';
+
+    document.getElementById('job_contact_email').value = '';
+    document.getElementById('job_contact_phone').value = '';
+    document.getElementById('job_status').value = 'draft';
+    document.getElementById('job_featured').checked = false;
 }
 
 function deleteJob(jobId, jobTitle) {
@@ -453,6 +607,20 @@ function handleFormSubmit(e) {
     const form = e.target;
     const action = form.querySelector('input[name="action"]')?.value;
     
+    // Before submitting, update hidden textareas with Quill content
+    if (pageContentEditor) document.getElementById('page_content').value = pageContentEditor.root.innerHTML;
+    if (pageContentEditorVn) document.getElementById('page_content_vn').value = pageContentEditorVn.root.innerHTML;
+    
+    if (newsContentEditor) document.getElementById('news_content').value = newsContentEditor.root.innerHTML;
+    if (newsContentEditorVn) document.getElementById('news_content_vn').value = newsContentEditorVn.root.innerHTML;
+
+    if (jobDescriptionEditor) document.getElementById('job_description').value = jobDescriptionEditor.root.innerHTML;
+    if (jobDescriptionEditorVn) document.getElementById('job_description_vn').value = jobDescriptionEditorVn.root.innerHTML;
+    if (jobRequirementsEditor) document.getElementById('job_requirements').value = jobRequirementsEditor.root.innerHTML;
+    if (jobRequirementsEditorVn) document.getElementById('job_requirements_vn').value = jobRequirementsEditorVn.root.innerHTML;
+    if (jobBenefitsEditor) document.getElementById('job_benefits').value = jobBenefitsEditor.root.innerHTML;
+    if (jobBenefitsEditorVn) document.getElementById('job_benefits_vn').value = jobBenefitsEditorVn.root.innerHTML;
+
     switch(action) {
         case 'save_page':
             savePage(form);
@@ -654,6 +822,19 @@ function handleKeyboardShortcuts(e) {
     }
 }
 
+// Language tab switching for News and Jobs editors
+function switchLanguage(lang) {
+    const tabs = document.querySelectorAll('.language-tabs .tab-btn');
+    const contents = document.querySelectorAll('.language-content');
+
+    tabs.forEach(tab => tab.classList.remove('active'));
+    contents.forEach(content => content.style.display = 'none');
+
+    document.querySelector(`.language-tabs .tab-btn[onclick="switchLanguage('${lang}')"]`).classList.add('active');
+    document.getElementById(`${currentSection}-editor`).querySelector(`#${currentSection}-${lang}-content`).style.display = 'block';
+}
+
+
 // Export für globale Verwendung
 window.showSection = showSection;
 window.showPageEditor = showPageEditor;
@@ -672,3 +853,4 @@ window.filterApplications = filterApplications;
 window.copyMediaUrl = copyMediaUrl;
 window.deleteMedia = deleteMedia;
 window.showNotification = showNotification;
+window.switchLanguage = switchLanguage; // Export for global use

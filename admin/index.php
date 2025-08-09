@@ -31,6 +31,8 @@ $pages = getPages();
     <link rel="stylesheet" href="admin.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Quill.js CSS -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 </head>
 <body class="admin-body">
     <div class="admin-header">
@@ -190,8 +192,9 @@ $pages = getPages();
                                 <input type="text" id="page_title" name="title" required>
                             </div>
                             <div class="form-group">
-                                <label for="page_content">Inhalt (Deutsch)</label>
-                                <textarea id="page_content" name="content" rows="10"></textarea>
+                                <label for="page_content_editor">Inhalt (Deutsch)</label>
+                                <div id="page_content_editor" class="quill-editor" style="height: 200px;"></div>
+                                <textarea id="page_content" name="content" style="display:none;"></textarea>
                             </div>
                             <div class="form-group">
                                 <label for="page_meta_description">Meta-Beschreibung (Deutsch)</label>
@@ -210,8 +213,9 @@ $pages = getPages();
                                 <input type="text" id="page_title_vn" name="title_vn">
                             </div>
                             <div class="form-group">
-                                <label for="page_content_vn">Inhalt (Vietnamesisch)</label>
-                                <textarea id="page_content_vn" name="content_vn" rows="10"></textarea>
+                                <label for="page_content_editor_vn">Inhalt (Vietnamesisch)</label>
+                                <div id="page_content_editor_vn" class="quill-editor" style="height: 200px;"></div>
+                                <textarea id="page_content_vn" name="content_vn" style="display:none;"></textarea>
                             </div>
                             <div class="form-group">
                                 <label for="page_meta_description_vn">Meta-Beschreibung (Vietnamesisch)</label>
@@ -280,7 +284,7 @@ $pages = getPages();
                             <button type="button" class="tab-btn" onclick="switchLanguage('vi')">Vietnamesisch</button>
                         </div>
 
-                        <div id="de-content" class="language-content active">
+                        <div id="news-de-content" class="language-content active">
                             <div class="form-group">
                                 <label for="news_title">Titel (Deutsch)</label>
                                 <input type="text" id="news_title" name="title" required>
@@ -290,12 +294,13 @@ $pages = getPages();
                                 <textarea id="news_excerpt" name="excerpt" rows="3"></textarea>
                             </div>
                             <div class="form-group">
-                                <label for="news_content">Inhalt (Deutsch)</label>
-                                <textarea id="news_content" name="content" rows="10"></textarea>
+                                <label for="news_content_editor">Inhalt (Deutsch)</label>
+                                <div id="news_content_editor" class="quill-editor" style="height: 200px;"></div>
+                                <textarea id="news_content" name="content" style="display:none;"></textarea>
                             </div>
                         </div>
 
-                        <div id="vi-content" class="language-content" style="display: none;">
+                        <div id="news-vi-content" class="language-content" style="display: none;">
                             <div class="form-group">
                                 <label for="news_title_vn">Titel (Vietnamesisch)</label>
                                 <input type="text" id="news_title_vn" name="title_vn">
@@ -305,8 +310,9 @@ $pages = getPages();
                                 <textarea id="news_excerpt_vn" name="excerpt_vn" rows="3"></textarea>
                             </div>
                             <div class="form-group">
-                                <label for="news_content_vn">Inhalt (Vietnamesisch)</label>
-                                <textarea id="news_content_vn" name="content_vn" rows="10"></textarea>
+                                <label for="news_content_editor_vn">Inhalt (Vietnamesisch)</label>
+                                <div id="news_content_editor_vn" class="quill-editor" style="height: 200px;"></div>
+                                <textarea id="news_content_vn" name="content_vn" style="display:none;"></textarea>
                             </div>
                         </div>
 
@@ -389,7 +395,7 @@ $pages = getPages();
                             <button type="button" class="tab-btn" onclick="switchLanguage('vi')">Vietnamesisch</button>
                         </div>
 
-                        <div id="de-content" class="language-content active">
+                        <div id="job-de-content" class="language-content active">
                             <div class="form-group">
                                 <label for="job_title">Stellentitel (Deutsch)</label>
                                 <input type="text" id="job_title" name="title" required>
@@ -407,20 +413,23 @@ $pages = getPages();
                                 <input type="text" id="job_salary" name="salary">
                             </div>
                             <div class="form-group">
-                                <label for="job_description">Beschreibung (Deutsch)</label>
-                                <textarea id="job_description" name="description" rows="10" required></textarea>
+                                <label for="job_description_editor">Beschreibung (Deutsch)</label>
+                                <div id="job_description_editor" class="quill-editor" style="height: 200px;"></div>
+                                <textarea id="job_description" name="description" style="display:none;"></textarea>
                             </div>
                             <div class="form-group">
-                                <label for="job_requirements">Anforderungen (Deutsch)</label>
-                                <textarea id="job_requirements" name="requirements" rows="5"></textarea>
+                                <label for="job_requirements_editor">Anforderungen (Deutsch)</label>
+                                <div id="job_requirements_editor" class="quill-editor" style="height: 150px;"></div>
+                                <textarea id="job_requirements" name="requirements" style="display:none;"></textarea>
                             </div>
                             <div class="form-group">
-                                <label for="job_benefits">Vorteile (Deutsch)</label>
-                                <textarea id="job_benefits" name="benefits" rows="5"></textarea>
+                                <label for="job_benefits_editor">Vorteile (Deutsch)</label>
+                                <div id="job_benefits_editor" class="quill-editor" style="height: 150px;"></div>
+                                <textarea id="job_benefits" name="benefits" style="display:none;"></textarea>
                             </div>
                         </div>
 
-                        <div id="vi-content" class="language-content" style="display: none;">
+                        <div id="job-vi-content" class="language-content" style="display: none;">
                             <div class="form-group">
                                 <label for="job_title_vn">Stellentitel (Vietnamesisch)</label>
                                 <input type="text" id="job_title_vn" name="title_vn">
@@ -438,16 +447,19 @@ $pages = getPages();
                                 <input type="text" id="job_salary_vn" name="salary_vn">
                             </div>
                             <div class="form-group">
-                                <label for="job_description_vn">Beschreibung (Vietnamesisch)</label>
-                                <textarea id="job_description_vn" name="description_vn" rows="10"></textarea>
+                                <label for="job_description_editor_vn">Beschreibung (Vietnamesisch)</label>
+                                <div id="job_description_editor_vn" class="quill-editor" style="height: 200px;"></div>
+                                <textarea id="job_description_vn" name="description_vn" style="display:none;"></textarea>
                             </div>
                             <div class="form-group">
-                                <label for="job_requirements_vn">Anforderungen (Vietnamesisch)</label>
-                                <textarea id="job_requirements_vn" name="requirements_vn" rows="5"></textarea>
+                                <label for="job_requirements_editor_vn">Anforderungen (Vietnamesisch)</label>
+                                <div id="job_requirements_editor_vn" class="quill-editor" style="height: 150px;"></div>
+                                <textarea id="job_requirements_vn" name="requirements_vn" style="display:none;"></textarea>
                             </div>
                             <div class="form-group">
-                                <label for="job_benefits_vn">Vorteile (Vietnamesisch)</label>
-                                <textarea id="job_benefits_vn" name="benefits_vn" rows="5"></textarea>
+                                <label for="job_benefits_editor_vn">Vorteile (Vietnamesisch)</label>
+                                <div id="job_benefits_editor_vn" class="quill-editor" style="height: 150px;"></div>
+                                <textarea id="job_benefits_vn" name="benefits_vn" style="display:none;"></textarea>
                             </div>
                         </div>
 
@@ -629,6 +641,8 @@ $pages = getPages();
         </section>
     </main>
 
+    <!-- Quill.js JS -->
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
     <script src="admin.js"></script>
     <script>
         // Initial load of pages when the DOM is ready
