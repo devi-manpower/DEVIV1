@@ -142,6 +142,123 @@ function deletePage($id, $csrf_token) {
     }
 }
 
+// --- News Management Functions ---
+
+function getNews() {
+    global $pdo;
+    try {
+        $stmt = $pdo->query("SELECT id, title, title_vn, category, status, created_at, updated_at FROM news ORDER BY updated_at DESC");
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log("Error fetching news: " . $e->getMessage());
+        return [];
+    }
+}
+
+function getNewsById($id) {
+    global $pdo;
+    try {
+        $stmt = $pdo->prepare("SELECT * FROM news WHERE id = :id");
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log("Error fetching news by ID: " . $e->getMessage());
+        return null;
+    }
+}
+
+function saveNews($data) {
+    global $pdo;
+
+    // Validate CSRF token
+    if (!validateCsrfToken($data['csrf_token'])) {
+        return ['success' => false, 'message' => 'CSRF token invalid.'];
+    }
+
+    // Sanitize input data
+    $id = isset($data['id']) ? (int)$data['id'] : null;
+    $title = sanitizeInput($data['title']);
+    $title_vn = sanitizeInput($data['title_vn']);
+    $excerpt = sanitizeInput($data['excerpt']);
+    $excerpt_vn = sanitizeInput($data['excerpt_vn']);
+    $content = $data['content']; // Allow HTML for rich text editor
+    $content_vn = $data['content_vn']; // Allow HTML for rich text editor
+    $category = sanitizeInput($data['category']);
+    $image_url = sanitizeInput($data['image_url']);
+    $featured = isset($data['featured']) ? 1 : 0;
+    $status = sanitizeInput($data['status']);
+    $author_id = $_SESSION['user_id'] ?? 1; // Assuming user_id is stored in session, default to 1
+
+    // Basic validation
+    if (empty($title) || empty($content)) {
+        return ['success' => false, 'message' => 'Title and content are required.'];
+    }
+
+    try {
+        if ($id) {
+            // Update existing news article
+            $stmt = $pdo->prepare("UPDATE news SET 
+                title = :title, 
+                title_vn = :title_vn, 
+                excerpt = :excerpt, 
+                excerpt_vn = :excerpt_vn, 
+                content = :content, 
+                content_vn = :content_vn, 
+                category = :category, 
+                image_url = :image_url, 
+                featured = :featured, 
+                status = :status, 
+                updated_at = NOW() 
+                WHERE id = :id");
+            $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        } else {
+            // Insert new news article
+            $stmt = $pdo->prepare("INSERT INTO news (title, title_vn, excerpt, excerpt_vn, content, content_vn, category, image_url, featured, status, author_id, created_at, updated_at) VALUES (
+                :title, :title_vn, :excerpt, :excerpt_vn, :content, :content_vn, :category, :image_url, :featured, :status, :author_id, NOW(), NOW())");
+            $stmt->bindParam(':author_id', $author_id, PDO::PARAM_INT);
+        }
+
+        $stmt->bindParam(':title', $title);
+        $stmt->bindParam(':title_vn', $title_vn);
+        $stmt->bindParam(':excerpt', $excerpt);
+        $stmt->bindParam(':excerpt_vn', $excerpt_vn);
+        $stmt->bindParam(':content', $content);
+        $stmt->bindParam(':content_vn', $content_vn);
+        $stmt->bindParam(':category', $category);
+        $stmt->bindParam(':image_url', $image_url);
+        $stmt->bindParam(':featured', $featured, PDO::PARAM_INT);
+        $stmt->bindParam(':status', $status);
+        
+        $stmt->execute();
+
+        return ['success' => true, 'message' => 'News article saved successfully.'];
+    } catch (PDOException $e) {
+        error_log("Error saving news: " . $e->getMessage());
+        return ['success' => false, 'message' => 'Database error: ' . $e->getMessage()];
+    }
+}
+
+function deleteNews($id, $csrf_token) {
+    global $pdo;
+
+    // Validate CSRF token
+    if (!validateCsrfToken($csrf_token)) {
+        return ['success' => false, 'message' => 'CSRF token invalid.'];
+    }
+
+    try {
+        $stmt = $pdo->prepare("DELETE FROM news WHERE id = :id");
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return ['success' => true, 'message' => 'News article deleted successfully.'];
+    } catch (PDOException $e) {
+        error_log("Error deleting news: " . $e->getMessage());
+        return ['success' => false, 'message' => 'Database error: ' . $e->getMessage()];
+    }
+}
+
+
 // Handle AJAX requests
 if (isset($_POST['action'])) {
     header('Content-Type: application/json');
@@ -153,6 +270,14 @@ if (isset($_POST['action'])) {
             $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
             $csrf_token = $_POST['csrf_token'] ?? '';
             echo json_encode(deletePage($id, $csrf_token));
+            break;
+        case 'save_news':
+            echo json_encode(saveNews($_POST));
+            break;
+        case 'delete_news':
+            $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+            $csrf_token = $_POST['csrf_token'] ?? '';
+            echo json_encode(deleteNews($id, $csrf_token));
             break;
         default:
             echo json_encode(['success' => false, 'message' => 'Invalid action.']);
@@ -175,6 +300,19 @@ if (isset($_GET['action'])) {
             break;
         case 'get_pages':
             echo json_encode(['success' => true, 'pages' => getPages()]);
+            break;
+        case 'get_news':
+            $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+            if ($id > 0) {
+                $news = getNewsById($id);
+                if ($news) {
+                    echo json_encode(['success' => true, 'news' => $news]);
+                } else {
+                    echo json_encode(['success' => false, 'message' => 'News article not found.']);
+                }
+            } else {
+                echo json_encode(['success' => true, 'news' => getNews()]);
+            }
             break;
         default:
             echo json_encode(['success' => false, 'message' => 'Invalid action.']);

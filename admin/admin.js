@@ -356,13 +356,49 @@ function deletePage(pageId, pageTitle) {
     }
 }
 
-// News verwalten (Placeholder for now, will be updated later)
+// News verwalten
 function loadNews() {
+    fetch('functions.php?action=get_news')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                renderNewsList(data.news);
+                updateDashboardStat('news', data.news.length);
+            } else {
+                showNotification('Fehler beim Laden der News: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching news:', error);
+            showNotification('Netzwerkfehler beim Laden der News.', 'error');
+        });
+}
+
+function renderNewsList(news) {
     const listContent = document.querySelector('#news .list-content');
     if (listContent) {
-        listContent.innerHTML = '<div class="empty-state"><p>News-Daten werden geladen...</p></div>';
+        if (news.length === 0) {
+            listContent.innerHTML = '<div class="empty-state"><p>Keine News-Artikel vorhanden</p></div>';
+            return;
+        }
+        listContent.innerHTML = news.map(article => `
+            <div class="list-item">
+                <div class="item-info" onclick="editNews(${article.id})">
+                    <h4>${article.title || 'Unbekannter Titel'}</h4>
+                    <p>${article.category || 'Keine Kategorie'}</p>
+                    <small>Zuletzt aktualisiert: ${formatDate(article.updated_at)}</small>
+                </div>
+                <div class="item-actions">
+                    <span class="status-badge ${getStatusClass(article.status)}">
+                        ${getStatusText(article.status)}
+                    </span>
+                    <button class="btn-delete" onclick="event.stopPropagation(); deleteNews(${article.id}, '${escapeHtml(article.title)}')" title="Artikel löschen">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `).join('');
     }
-    updateDashboardStat('news', 0); // Reset or fetch actual count
 }
 
 function showNewsEditor() {
@@ -372,6 +408,7 @@ function showNewsEditor() {
         currentEditingItem = null;
         clearNewsForm();
         initQuillEditorsForNews();
+        switchLanguage('de'); // Default to German tab
     }
 }
 
@@ -380,6 +417,7 @@ function closeNewsEditor() {
     if (editor) {
         editor.style.display = 'none';
         currentEditingItem = null;
+        loadNews(); // Reload news list after closing editor
     }
 }
 
@@ -403,15 +441,38 @@ function initQuillEditorsForNews() {
 }
 
 function editNews(newsId) {
-    showNotification('News-Daten werden geladen...', 'info');
-    // Example of how to set content for Quill (assuming newsData is fetched)
-    // newsContentEditor.root.innerHTML = newsData.content || '';
-    // newsContentEditorVn.root.innerHTML = newsData.content_vn || '';
-    showNewsEditor();
+    fetch(`functions.php?action=get_news&id=${newsId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.news) {
+                const newsData = data.news;
+                currentEditingItem = newsData;
+                
+                document.getElementById('news_title').value = newsData.title || '';
+                document.getElementById('news_excerpt').value = newsData.excerpt || '';
+                document.getElementById('news_title_vn').value = newsData.title_vn || '';
+                document.getElementById('news_excerpt_vn').value = newsData.excerpt_vn || '';
+                document.getElementById('news_category').value = newsData.category || 'Allgemein';
+                document.getElementById('news_image_url').value = newsData.image_url || '';
+                document.getElementById('news_featured').checked = newsData.featured == 1;
+                document.getElementById('news_status').value = newsData.status || 'draft';
+                
+                initQuillEditorsForNews(); // Ensure editors are initialized
+                newsContentEditor.root.innerHTML = newsData.content || '';
+                newsContentEditorVn.root.innerHTML = newsData.content_vn || '';
+                
+                showNewsEditor();
+            } else {
+                showNotification('Fehler beim Laden der News-Daten: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching news:', error);
+            showNotification('Netzwerkfehler beim Laden der News-Daten.', 'error');
+        });
 }
 
 function clearNewsForm() {
-    // Clear form fields
     document.getElementById('news_title').value = '';
     document.getElementById('news_excerpt').value = '';
     if (newsContentEditor) newsContentEditor.root.innerHTML = '';
@@ -422,10 +483,34 @@ function clearNewsForm() {
     document.getElementById('news_image_url').value = '';
     document.getElementById('news_featured').checked = false;
     document.getElementById('news_status').value = 'draft';
+    currentEditingItem = null;
 }
 
 function deleteNews(newsId, newsTitle) {
-    showNotification('News-Löschung nicht implementiert.', 'info');
+    if (confirm(`Möchten Sie den News-Artikel "${newsTitle}" wirklich löschen?`)) {
+        const formData = new FormData();
+        formData.append('action', 'delete_news');
+        formData.append('id', newsId);
+        formData.append('csrf_token', document.getElementById('csrf_token').value);
+        
+        fetch('functions.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('News-Artikel erfolgreich gelöscht', 'success');
+                loadNews(); // Reload list
+            } else {
+                showNotification('Fehler beim Löschen des News-Artikels: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error deleting news:', error);
+            showNotification('Netzwerkfehler beim Löschen des News-Artikels.', 'error');
+        });
+    }
 }
 
 // Jobs verwalten (Placeholder for now, will be updated later)
@@ -444,6 +529,7 @@ function showJobEditor() {
         currentEditingItem = null;
         clearJobForm();
         initQuillEditorsForJob();
+        switchLanguage('de'); // Default to German tab
     }
 }
 
@@ -626,7 +712,7 @@ function handleFormSubmit(e) {
             savePage(form);
             break;
         case 'save_news':
-            showNotification('News-Speicherung nicht implementiert.', 'info');
+            saveNews(form);
             break;
         case 'save_job':
             showNotification('Job-Speicherung nicht implementiert.', 'info');
@@ -667,6 +753,32 @@ function savePage(form) {
     .catch(error => {
         console.error('Error saving page:', error);
         showNotification('Netzwerkfehler beim Speichern der Seite.', 'error');
+    });
+}
+
+function saveNews(form) {
+    const formData = new FormData(form);
+    if (currentEditingItem && currentEditingItem.id) {
+        formData.append('id', currentEditingItem.id);
+    }
+    formData.append('csrf_token', document.getElementById('csrf_token').value);
+
+    fetch('functions.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('News-Artikel erfolgreich gespeichert', 'success');
+            closeNewsEditor();
+        } else {
+            showNotification('Fehler beim Speichern des News-Artikels: ' + data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error saving news:', error);
+        showNotification('Netzwerkfehler beim Speichern des News-Artikels.', 'error');
     });
 }
 
@@ -830,8 +942,16 @@ function switchLanguage(lang) {
     tabs.forEach(tab => tab.classList.remove('active'));
     contents.forEach(content => content.style.display = 'none');
 
+    // Determine which editor is currently active (news or job)
+    let currentEditorPrefix = '';
+    if (document.getElementById('news-editor').style.display === 'block') {
+        currentEditorPrefix = 'news-';
+    } else if (document.getElementById('job-editor').style.display === 'block') {
+        currentEditorPrefix = 'job-';
+    }
+
     document.querySelector(`.language-tabs .tab-btn[onclick="switchLanguage('${lang}')"]`).classList.add('active');
-    document.getElementById(`${currentSection}-editor`).querySelector(`#${currentSection}-${lang}-content`).style.display = 'block';
+    document.getElementById(`${currentEditorPrefix}${lang}-content`).style.display = 'block';
 }
 
 
