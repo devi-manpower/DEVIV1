@@ -25,129 +25,277 @@
     z-index: 2;
 }
 
-/* Company Story Section */
-.company-story {
-    padding: 80px 0;
+/* About Main Section - Like Values Section */
+.about-main-section {
     background: var(--gray-50);
-}
-
-.story-content {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 60px;
-    align-items: center;
-}
-
-.story-text {
-    animation: fadeInLeft 1s ease-out;
-}
-
-.story-image {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    animation: fadeInRight 1s ease-out;
-}
-
-.story-main-image {
+    padding: var(--space-12) 0;
+    margin-bottom: var(--space-16);
     width: 100%;
-    max-width: 500px;
-    height: auto;
-    border-radius: 20px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.story-main-image:hover {
-    transform: scale(1.05);
-    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+.about-main-section .container {
+    max-width: 100%;
+    padding: 0 10px;
+    width: 100%;
 }
 
-/* Mission & Vision Section */
-.mission-vision {
-    padding: 80px 0;
-    background: white;
-}
-
-.mission-vision-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 40px;
-    margin-top: 40px;
-}
-
-.mission-card, .vision-card {
-    background: white;
-    padding: 40px;
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+.about-main-section .section-header {
     text-align: center;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    border: 1px solid var(--border-color);
+    margin-bottom: var(--space-10);
 }
 
-.mission-card:hover, .vision-card:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-}
-
-.mission-icon, .vision-icon {
-    width: 80px;
-    height: 80px;
+.about-main-section .section-badge {
     background: linear-gradient(135deg, var(--primary), var(--secondary));
-    border-radius: 50%;
+    color: var(--white);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+
+.about-main-section .section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: var(--space-3);
+}
+
+.about-main-section .section-subtitle {
+    font-size: 1.125rem;
+    color: var(--gray-600);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.about-main-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    width: 100%;
+    justify-content: center;
+}
+
+.about-card {
+    background: var(--white);
+    padding: var(--space-10);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    text-align: center;
+    transition: all 0.3s ease;
+    border-top: 4px solid var(--primary);
+}
+
+.about-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.about-icon {
+    width: 72px;
+    height: 72px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: var(--radius-lg);
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 20px;
-    transition: transform 0.3s ease;
+    margin: 0 auto var(--space-4);
+    font-size: 1.75rem;
+    color: var(--white);
+    transition: all 0.3s ease;
 }
 
-.mission-card:hover .mission-icon,
-.vision-card:hover .vision-icon {
-    transform: scale(1.1);
+.about-card:hover .about-icon {
+    transform: scale(1.05);
 }
 
-.mission-icon i, .vision-icon i {
-    font-size: 2rem;
-    color: white;
+.about-card h3 {
+    font-size: 1.375rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: var(--space-3);
 }
 
-.mission-card h3, .vision-card h3 {
-    color: var(--primary);
-    margin-bottom: 15px;
-    font-size: 1.5rem;
+.about-card p {
+    color: var(--gray-600);
+    line-height: 1.5;
+    font-size: 1rem;
+    margin: 0;
 }
 
-/* Values Section */
-.values {
-    padding: 80px 0;
-    background: var(--gray-50);
+/* About Features Section - Optimized Grid */
+.about-features-section {
+    margin-bottom: var(--space-16);
+    background: var(--white);
+    padding: var(--space-12);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    width: 100%;
 }
 
-.values-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 30px;
-    margin-top: 40px;
+.about-features-section .container {
+    max-width: 100%;
+    padding: 0 10px;
+    width: 100%;
 }
 
-.value-card {
-    background: white;
-    padding: 30px;
-    border-radius: 15px;
+.about-features-section .section-header {
     text-align: center;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    border: 1px solid var(--border-color);
+    margin-bottom: var(--space-10);
 }
 
-.value-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+.about-features-section .section-badge {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: var(--white);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
 }
 
-.value-icon {
+.about-features-section .section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: var(--space-3);
+}
+
+.about-features-section .section-subtitle {
+    font-size: 1.125rem;
+    color: var(--gray-600);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.about-features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    justify-content: center;
+}
+
+.about-features-grid .feature-item {
+    background: var(--gray-50);
+    padding: var(--space-8);
+    border-radius: var(--radius-lg);
+    transition: all 0.3s ease;
+    text-align: center;
+    border: 1px solid var(--gray-200);
+}
+
+.about-features-grid .feature-item:hover {
+    transform: translateY(-2px);
+    background: var(--white);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.about-features-grid .feature-icon {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto var(--space-4);
+    font-size: 1.5rem;
+    color: var(--white);
+    transition: all 0.3s ease;
+}
+
+.about-features-grid .feature-item:hover .feature-icon {
+    transform: scale(1.05);
+}
+
+.about-features-grid .feature-text h4 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: var(--space-3);
+}
+
+.about-features-grid .feature-text p {
+    color: var(--gray-600);
+    line-height: 1.5;
+    font-size: 1rem;
+}
+
+/* Process Section - Optimized Grid */
+.about-process-section {
+    margin-bottom: var(--space-16);
+    background: var(--white);
+    padding: var(--space-12);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    width: 100%;
+}
+
+.about-process-section .section-header {
+    text-align: center;
+    margin-bottom: var(--space-10);
+}
+
+.about-process-section .section-badge {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: var(--white);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+
+.about-process-section .section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: var(--space-3);
+}
+
+.about-process-section .section-subtitle {
+    font-size: 1.125rem;
+    color: var(--gray-600);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.process-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    position: relative;
+    width: 100%;
+    justify-content: center;
+}
+
+.process-step {
+    background: var(--gray-50);
+    padding: var(--space-8);
+    border-radius: var(--radius-lg);
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    border: 1px solid var(--gray-200);
+}
+
+.process-step:hover {
+    transform: translateY(-2px);
+    background: var(--white);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.step-number {
     width: 60px;
     height: 60px;
     background: linear-gradient(135deg, var(--primary), var(--secondary));
@@ -155,114 +303,260 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 20px;
-    transition: transform 0.3s ease;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--white);
+    margin: 0 auto var(--space-4);
+    transition: all 0.3s ease;
 }
 
-.value-card:hover .value-icon {
+.process-step:hover .step-number {
     transform: scale(1.1);
 }
 
-.value-icon i {
-    font-size: 1.5rem;
-    color: white;
+.step-content h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: var(--space-3);
 }
 
-.value-card h3 {
-    color: var(--primary);
-    margin-bottom: 15px;
-    font-size: 1.3rem;
+.step-content p {
+    color: var(--gray-600);
+    line-height: 1.5;
+    font-size: 1rem;
+    margin: 0;
 }
 
-/* Life in Germany Section */
-.germany-life-section {
-    padding: 80px 0;
-    background: white;
+/* Values Section - Optimized Grid */
+.values-section {
+    background: var(--gray-50);
+    padding: var(--space-12) 0;
+    margin-bottom: var(--space-16);
+    width: 100%;
 }
 
-.germany-life-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 40px;
-    margin-top: 40px;
+.values-section .section-header {
+    text-align: center;
+    margin-bottom: var(--space-10);
 }
 
-.germany-life-card {
-    background: white;
-    padding: 40px 30px;
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    border: 1px solid var(--border-color);
-}
-
-.germany-life-card:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-}
-
-.germany-life-icon {
-    width: 80px;
-    height: 80px;
+.values-section .section-badge {
     background: linear-gradient(135deg, var(--primary), var(--secondary));
-    border-radius: 50%;
+    color: var(--white);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+
+.values-section .section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: var(--space-3);
+}
+
+.values-section .section-subtitle {
+    font-size: 1.125rem;
+    color: var(--gray-600);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.values-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    width: 100%;
+    justify-content: center;
+}
+
+.value-card {
+    background: var(--white);
+    padding: var(--space-10);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    text-align: center;
+    transition: all 0.3s ease;
+    border-top: 4px solid var(--primary);
+}
+
+.value-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.value-icon {
+    width: 72px;
+    height: 72px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: var(--radius-lg);
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 25px;
-    transition: transform 0.3s ease;
+    margin: 0 auto var(--space-4);
+    font-size: 1.75rem;
+    color: var(--white);
+    transition: all 0.3s ease;
 }
 
-.germany-life-card:hover .germany-life-icon {
-    transform: scale(1.1);
+.value-card:hover .value-icon {
+    transform: scale(1.05);
 }
 
-.germany-life-icon i {
-    font-size: 2rem;
-    color: white;
-}
-
-.germany-life-card h3 {
-    color: var(--primary);
-    margin-bottom: 15px;
-    font-size: 1.4rem;
+.value-card h3 {
+    font-size: 1.375rem;
     font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: var(--space-3);
 }
 
-.germany-life-card p {
-    color: var(--gray-800);
-    margin-bottom: 20px;
-    line-height: 1.6;
+.value-card p {
+    color: var(--gray-600);
+    line-height: 1.5;
+    font-size: 1rem;
+    margin: 0;
 }
 
-/* Responsive Design for About Page */
-@media (max-width: 768px) {
-    .story-content {
-        grid-template-columns: 1fr;
-        gap: 40px;
+/* Responsive Design - Optimized Breakpoints */
+@media (min-width: 1200px) {
+    .about-main-grid {
+        grid-template-columns: repeat(4, 1fr);
     }
     
-    .story-main-image {
-        max-width: 100%;
-        margin: 20px 0;
+    .about-features-grid {
+        grid-template-columns: repeat(3, 1fr);
     }
     
-    .mission-vision-grid {
-        grid-template-columns: 1fr;
-        gap: 30px;
+    .process-steps {
+        grid-template-columns: repeat(3, 1fr);
     }
     
     .values-grid {
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 20px;
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+    .about-main-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
     
-    .germany-life-grid {
+    .about-features-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .process-steps {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .values-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .about-content {
+        padding: var(--space-16) 0;
+    }
+    
+    .about-features-section,
+    .about-process-section {
+        padding: var(--space-16);
+    }
+    
+    .values-section {
+        padding: var(--space-16) 0;
+    }
+}
+
+@media (max-width: 767px) {
+    .about-main-section {
+        padding: var(--space-8) 0;
+    }
+    
+    .about-main-section .container {
+        padding: 0 var(--space-4);
+    }
+    
+    .about-main-grid {
         grid-template-columns: 1fr;
-        gap: 30px;
+        gap: var(--space-6);
     }
     
-    .page-header {
-        padding: 80px 0 60px;
+    .about-card {
+        padding: var(--space-8);
+    }
+    
+    .about-features-section,
+    .about-process-section {
+        padding: var(--space-8);
+        margin-bottom: var(--space-12);
+    }
+    
+    .about-features-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-6);
+    }
+    
+    .process-steps {
+        grid-template-columns: 1fr;
+        gap: var(--space-6);
+    }
+    
+    .values-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-6);
+    }
+    
+    .about-features-section .section-title,
+    .about-process-section .section-title,
+    .values-section .section-title {
+        font-size: 1.75rem;
+    }
+    
+    .mission-section .section-title,
+    .vision-section .section-title,
+    .story-section .section-title,
+    .team-section .section-title {
+        font-size: 1.5rem;
+    }
+    
+    .value-card {
+        padding: var(--space-8);
+    }
+    
+    .step-number {
+        width: 50px;
+        height: 50px;
+        font-size: 1.25rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .about-features-section .section-title,
+    .about-process-section .section-title,
+    .values-section .section-title {
+        font-size: 1.5rem;
+    }
+    
+    .mission-section .section-title,
+    .vision-section .section-title,
+    .story-section .section-title,
+    .team-section .section-title {
+        font-size: 1.25rem;
+    }
+    
+    .value-card h3 {
+        font-size: 1.25rem;
+    }
+    
+    .step-content h3 {
+        font-size: 1.125rem;
     }
 }
