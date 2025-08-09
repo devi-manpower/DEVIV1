@@ -1,0 +1,33 @@
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://devi-career.de/sitemap.xml
+
+# Crawl-delay für freundliche Crawling
+Crawl-delay: 1
+
+# Admin-Bereich nicht indexieren
+Disallow: /admin/
+Disallow: /api/
+Disallow: /config/
+Disallow: /node_modules/
+
+# Temporäre Dateien
+Disallow: /temp/
+Disallow: /tmp/
+Disallow: /*.log
+Disallow: /*.tmp
+
+# Spezifische Crawler-Regeln
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 0.5
+
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 1
+
+User-agent: Slurp
+Allow: /
+Crawl-delay: 2 

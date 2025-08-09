@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    
+    <!-- Startseite -->
+    <url>
+        <loc>https://devi-career.de/</loc>
+        <lastmod>2025-01-27</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>1.0</priority>
+        <xhtml:link rel="alternate" hreflang="de" href="https://devi-career.de/"/>
+        <xhtml:link rel="alternate" hreflang="vi" href="https://devi-career.de/vi/"/>
+    </url>
+    
+    <!-- Über uns -->
+    <url>
+        <loc>https://devi-career.de/about.html</loc>
+        <lastmod>2025-01-27</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="de" href="https://devi-career.de/about.html"/>
+        <xhtml:link rel="alternate" hreflang="vi" href="https://devi-career.de/vi/about.html"/>
+    </url>
+    
+    <!-- Dienstleistungen -->
+    <url>
+        <loc>https://devi-career.de/services.html</loc>
+        <lastmod>2025-01-27</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.9</priority>
+        <xhtml:link rel="alternate" hreflang="de" href="https://devi-career.de/services.html"/>
+        <xhtml:link rel="alternate" hreflang="vi" href="https://devi-career.de/vi/services.html"/>
+    </url>
+    
+    <!-- Jobportal -->
+    <url>
+        <loc>https://devi-career.de/jobs.html</loc>
+        <lastmod>2025-01-27</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.9</priority>
+        <xhtml:link rel="alternate" hreflang="de" href="https://devi-career.de/jobs.html"/>
+        <xhtml:link rel="alternate" hreflang="vi" href="https://devi-career.de/vi/jobs.html"/>
+    </url>
+    
+    <!-- News -->
+    <url>
+        <loc>https://devi-career.de/news.html</loc>
+        <lastmod>2025-01-27</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.7</priority>
+        <xhtml:link rel="alternate" hreflang="de" href="https://devi-career.de/news.html"/>
+        <xhtml:link rel="alternate" hreflang="vi" href="https://devi-career.de/vi/news.html"/>
+    </url>
+    
+    <!-- Kontakt -->
+    <url>
+        <loc>https://devi-career.de/contact.html</loc>
+        <lastmod>2025-01-27</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="de" href="https://devi-career.de/contact.html"/>
+        <xhtml:link rel="alternate" hreflang="vi" href="https://devi-career.de/vi/contact.html"/>
+    </url>
+    
+    <!-- Impressum -->
+    <url>
+        <loc>https://devi-career.de/imprint.html</loc>
+        <lastmod>2025-01-27</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.3</priority>
+        <xhtml:link rel="alternate" hreflang="de" href="https://devi-career.de/imprint.html"/>
+        <xhtml:link rel="alternate" hreflang="vi" href="https://devi-career.de/vi/imprint.html"/>
+    </url>
+    
+    <!-- Datenschutz -->
+    <url>
+        <loc>https://devi-career.de/privacy.html</loc>
+        <lastmod>2025-01-27</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.3</priority>
+        <xhtml:link rel="alternate" hreflang="de" href="https://devi-career.de/privacy.html"/>
+        <xhtml:link rel="alternate" hreflang="vi" href="https://devi-career.de/vi/privacy.html"/>
+    </url>
+    
+    <!-- AGB -->
+    <url>
+        <loc>https://devi-career.de/terms.html</loc>
+        <lastmod>2025-01-27</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.3</priority>
+        <xhtml:link rel="alternate" hreflang="de" href="https://devi-career.de/terms.html"/>
+        <xhtml:link rel="alternate" hreflang="vi" href="https://devi-career.de/vi/terms.html"/>
+    </url>
+    
+</urlset> 
