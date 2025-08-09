@@ -1,0 +1,39 @@
+/* DEVI Career Solutions - Legal Page Styles */
+
+.legal-content {
+    padding: var(--space-16) 0;
+    background: var(--white);
+}
+
+.legal-section {
+    margin-bottom: var(--space-12);
+    padding-bottom: var(--space-8);
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.legal-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.legal-section h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: var(--space-4);
+}
+
+.legal-section p {
+    color: var(--gray-700);
+    line-height: 1.6;
+    margin-bottom: var(--space-4);
+}
+
+.legal-section ul {
+    margin-left: var(--space-6);
+    color: var(--gray-700);
+}
+
+.legal-section li {
+    margin-bottom: var(--space-2);
+}
