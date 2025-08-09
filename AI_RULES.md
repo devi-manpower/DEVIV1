@@ -83,3 +83,31 @@
 - No unnecessary dependencies
 - No console.log in production code
 - No committing .env files
+
+---
+
+## 📁 File Naming Conventions
+
+- **Directory Names**: MUST be all lower-case (e.g., `src/pages`, `src/components`, `src/utils`).
+- **File Names**: May use mixed-case (e.g., `UserProfile.tsx`, `Button.jsx`).
+- **Component Files**: Should be named after the component (e.g., `Button.jsx` for a `Button` component).
+
+## 🏗️ Component Architecture
+
+- **Immediate Component Creation**: Always create a new, separate file for every new component or hook, no matter how small.
+- **Single Responsibility**: Components should be small and focused, ideally less than 100 lines of code.
+- **No Nested Components**: Avoid defining new components within existing component files.
+- **Refactoring**: Be prepared to refactor large files into smaller, more manageable components when they exceed size limits or become too complex.
+
+## 💡 General Coding Principles
+
+- **Simplicity & Elegance**: Prioritize simple, elegant solutions over overly complex or over-engineered ones.
+- **Responsiveness**: All designs and components must be fully responsive and mobile-first.
+- **User Feedback**: Use toast notifications or similar UI elements to inform users about important events (e.g., success, error, loading).
+- **Minimum Changes**: When implementing a feature, make the minimum amount of changes needed to achieve the user's request. Avoid adding extra features or complexity unless explicitly asked.
+- **Full Functionality**: All implemented features must be fully functional with complete code; no placeholders, partial implementations, or TODO comments.
+
+## 🐛 Error Handling
+
+- **Throw Errors**: Do not catch errors with `try/catch` blocks unless specifically requested for a particular user-facing flow. Errors should generally be allowed to bubble up so they can be caught and addressed by the development system (e.g., Dyad).
+- **Clear Messages**: When an error occurs, ensure that any user-facing messages are clear and helpful.
