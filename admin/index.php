@@ -18,7 +18,7 @@ $csrf_token = generateCsrfToken();
 $pages = getPages();
 // $news = getNews(); // No longer needed for initial render, JS will fetch
 // $jobs = getJobs(); // No longer needed for initial render, JS will fetch
-// $applications = getApplications(); // Assuming getApplications exists and is functional
+// $applications = getApplications(); // No longer needed for initial render, JS will fetch
 // $media = getMedia(); // Assuming getMedia exists and is functional
 
 ?>
@@ -504,7 +504,7 @@ $pages = getPages();
                 </div>
                 <div class="section-actions">
                     <select id="status-filter" onchange="filterApplications()">
-                        <option value="">Alle Status</option>
+                        <option value="all">Alle Status</option>
                         <option value="new">Neu</option>
                         <option value="reviewed">Überprüft</option>
                         <option value="accepted">Angenommen</option>
@@ -652,6 +652,7 @@ $pages = getPages();
             loadPages();
             loadNews(); // Load news dynamically
             loadJobs(); // Load jobs dynamically
+            loadApplications(); // Load applications dynamically
         });
     </script>
 </body>

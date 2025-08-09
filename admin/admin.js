@@ -691,25 +691,170 @@ function deleteJob(jobId, jobTitle) {
     }
 }
 
-// Bewerbungen verwalten (Placeholder for now, will be updated later)
-function loadApplications() {
+// Bewerbungen verwalten
+function loadApplications(filterStatus = null) {
+    let url = 'functions.php?action=get_applications';
+    if (filterStatus && filterStatus !== 'all') {
+        url += `&status=${filterStatus}`;
+    }
+
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                renderApplicationsList(data.applications);
+                updateDashboardStat('applications', data.applications.length);
+            } else {
+                showNotification('Fehler beim Laden der Bewerbungen: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching applications:', error);
+            showNotification('Netzwerkfehler beim Laden der Bewerbungen.', 'error');
+        });
+}
+
+function renderApplicationsList(applications) {
     const applicationsList = document.querySelector('.applications-list');
     if (applicationsList) {
-        applicationsList.innerHTML = '<div class="empty-state"><p>Bewerbungs-Daten werden geladen...</p></div>';
+        if (applications.length === 0) {
+            applicationsList.innerHTML = '<div class="empty-state"><p>Keine Bewerbungen vorhanden.</p></div>';
+            return;
+        }
+        applicationsList.innerHTML = applications.map(app => `
+            <div class="application-item">
+                <div class="application-content">
+                    <div class="application-header">
+                        <h3>${app.name || 'Unbekannt'}</h3>
+                        <span class="application-status status-${app.status}">${getStatusText(app.status)}</span>
+                    </div>
+                    <p class="application-job">Bewirbt sich für: ${app.job_title || app.job_title_vn || 'N/A'}</p>
+                    <div class="application-meta">
+                        <span><i class="fas fa-envelope"></i> ${app.email}</span>
+                        <span><i class="fas fa-phone"></i> ${app.phone || 'N/A'}</span>
+                        <span><i class="fas fa-calendar-alt"></i> ${formatDate(app.created_at)}</span>
+                    </div>
+                </div>
+                <div class="application-actions">
+                    <button class="btn btn-primary btn-sm" onclick="viewApplication(${app.id})"><i class="fas fa-eye"></i> Details</button>
+                    <select class="status-controls" onchange="updateApplicationStatus(${app.id}, this.value)">
+                        <option value="new" ${app.status === 'new' ? 'selected' : ''}>Neu</option>
+                        <option value="reviewed" ${app.status === 'reviewed' ? 'selected' : ''}>Überprüft</option>
+                        <option value="accepted" ${app.status === 'accepted' ? 'selected' : ''}>Angenommen</option>
+                        <option value="rejected" ${app.status === 'rejected' ? 'selected' : ''}>Abgelehnt</option>
+                    </select>
+                </div>
+            </div>
+        `).join('');
     }
-    updateDashboardStat('applications', 0); // Reset or fetch actual count
 }
 
 function filterApplications() {
-    showNotification('Filter-Funktion nicht implementiert.', 'info');
+    const filterValue = document.getElementById('status-filter').value;
+    loadApplications(filterValue);
 }
 
 function viewApplication(appId) {
-    showNotification('Bewerbungs-Details nicht implementiert.', 'info');
+    fetch(`functions.php?action=get_application&id=${appId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.application) {
+                const app = data.application;
+                const modalContent = `
+                    <div class="application-detail">
+                        <h3>Bewerbung von ${app.name}</h3>
+                        <p class="job-title">für die Position: ${app.job_title || app.job_title_vn || 'N/A'}</p>
+                        
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>E-Mail:</label>
+                                <span>${app.email}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Telefon:</label>
+                                <span>${app.phone || 'N/A'}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Nationalität:</label>
+                                <span>${app.nationality || 'N/A'}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Bildung:</label>
+                                <span>${app.education || 'N/A'}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Erfahrung (Jahre):</label>
+                                <span>${app.experience_years || 'N/A'}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Verfügbarkeit:</label>
+                                <span>${app.availability || 'N/A'}</span>
+                            </div>
+                        </div>
+
+                        <h4>Motivationsschreiben:</h4>
+                        <div class="motivation-text">
+                            <p>${app.cover_letter ? app.cover_letter.replace(/\n/g, '<br>') : 'Nicht angegeben.'}</p>
+                        </div>
+
+                        <h4>Erfahrungsbeschreibung:</h4>
+                        <div class="additional-info">
+                            <p>${app.experience_description ? app.experience_description.replace(/\n/g, '<br>') : 'Nicht angegeben.'}</p>
+                        </div>
+
+                        <h4>Dateien:</h4>
+                        <div class="additional-info">
+                            <p>CV: ${app.cv_filename ? `<a href="../uploads/cvs/${app.cv_filename}" target="_blank">${app.cv_filename}</a>` : 'Nicht hochgeladen.'}</p>
+                            <p>Zusätzliche Dateien: ${app.additional_files ? `<a href="../uploads/additional_files/${app.additional_files}" target="_blank">${app.additional_files}</a>` : 'Keine zusätzlichen Dateien.'}</p>
+                        </div>
+
+                        <div class="status-controls">
+                            <label for="modal-status-select">Status ändern:</label>
+                            <select id="modal-status-select" onchange="updateApplicationStatus(${app.id}, this.value)">
+                                <option value="new" ${app.status === 'new' ? 'selected' : ''}>Neu</option>
+                                <option value="reviewed" ${app.status === 'reviewed' ? 'selected' : ''}>Überprüft</option>
+                                <option value="accepted" ${app.status === 'accepted' ? 'selected' : ''}>Angenommen</option>
+                                <option value="rejected" ${app.status === 'rejected' ? 'selected' : ''}>Abgelehnt</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+                showModal('Bewerbungsdetails', modalContent);
+            } else {
+                showNotification('Fehler beim Laden der Bewerbungsdetails: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching application details:', error);
+            showNotification('Netzwerkfehler beim Laden der Bewerbungsdetails.', 'error');
+        });
 }
 
-function updateApplicationStatus(appId, status) {
-    showNotification('Status-Update nicht implementiert.', 'info');
+function updateApplicationStatus(appId, newStatus) {
+    const formData = new FormData();
+    formData.append('action', 'update_application_status');
+    formData.append('id', appId);
+    formData.append('status', newStatus);
+    formData.append('csrf_token', document.getElementById('csrf_token').value); // Assuming CSRF token is available
+
+    fetch('functions.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Bewerbungsstatus erfolgreich aktualisiert', 'success');
+            loadApplications(document.getElementById('status-filter')?.value); // Reload list with current filter
+            closeModal(); // Close modal after update
+        } else {
+            showNotification('Fehler beim Aktualisieren des Status: ' + data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error updating application status:', error);
+        showNotification('Netzwerkfehler beim Aktualisieren des Status.', 'error');
+    });
 }
 
 // Medien verwalten (Placeholder for now, will be updated later)

@@ -398,6 +398,67 @@ function deleteJob($id, $csrf_token) {
     }
 }
 
+// --- Application Management Functions ---
+
+function getApplications($filterStatus = null) {
+    global $pdo;
+    try {
+        $sql = "SELECT a.*, j.title AS job_title, j.title_vn AS job_title_vn FROM applications a LEFT JOIN jobs j ON a.job_id = j.id";
+        $params = [];
+        if ($filterStatus && $filterStatus !== 'all') {
+            $sql .= " WHERE a.status = :status";
+            $params[':status'] = $filterStatus;
+        }
+        $sql .= " ORDER BY a.created_at DESC";
+        
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log("Error fetching applications: " . $e->getMessage());
+        return [];
+    }
+}
+
+function getApplicationById($id) {
+    global $pdo;
+    try {
+        $stmt = $pdo->prepare("SELECT a.*, j.title AS job_title, j.title_vn AS job_title_vn FROM applications a LEFT JOIN jobs j ON a.job_id = j.id WHERE a.id = :id");
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log("Error fetching application by ID: " . $e->getMessage());
+        return null;
+    }
+}
+
+function updateApplicationStatus($id, $newStatus, $csrf_token) {
+    global $pdo;
+
+    // Validate CSRF token
+    if (!validateCsrfToken($csrf_token)) {
+        return ['success' => false, 'message' => 'CSRF token invalid.'];
+    }
+
+    // Validate new status
+    $allowedStatuses = ['new', 'reviewed', 'accepted', 'rejected'];
+    if (!in_array($newStatus, $allowedStatuses)) {
+        return ['success' => false, 'message' => 'Invalid status provided.'];
+    }
+
+    try {
+        $stmt = $pdo->prepare("UPDATE applications SET status = :status, updated_at = NOW() WHERE id = :id");
+        $stmt->bindParam(':status', $newStatus);
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return ['success' => true, 'message' => 'Application status updated successfully.'];
+    } catch (PDOException $e) {
+        error_log("Error updating application status: " . $e->getMessage());
+        return ['success' => false, 'message' => 'Database error: ' . $e->getMessage()];
+    }
+}
+
 
 // Handle AJAX requests
 if (isset($_POST['action'])) {
@@ -426,6 +487,12 @@ if (isset($_POST['action'])) {
             $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
             $csrf_token = $_POST['csrf_token'] ?? '';
             echo json_encode(deleteJob($id, $csrf_token));
+            break;
+        case 'update_application_status':
+            $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+            $newStatus = $_POST['status'] ?? '';
+            $csrf_token = $_POST['csrf_token'] ?? '';
+            echo json_encode(updateApplicationStatus($id, $newStatus, $csrf_token));
             break;
         default:
             echo json_encode(['success' => false, 'message' => 'Invalid action.']);
@@ -473,6 +540,19 @@ if (isset($_GET['action'])) {
                 }
             } else {
                 echo json_encode(['success' => true, 'jobs' => getJobs()]);
+            }
+            break;
+        case 'get_applications':
+            $filterStatus = $_GET['status'] ?? null;
+            echo json_encode(['success' => true, 'applications' => getApplications($filterStatus)]);
+            break;
+        case 'get_application':
+            $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+            $application = getApplicationById($id);
+            if ($application) {
+                echo json_encode(['success' => true, 'application' => $application]);
+            } else {
+                echo json_encode(['success' => false, 'message' => 'Application not found.']);
             }
             break;
         default:
