@@ -17,7 +17,7 @@ $csrf_token = generateCsrfToken();
 // Fetch initial data for sections
 $pages = getPages();
 // $news = getNews(); // No longer needed for initial render, JS will fetch
-// $jobs = getJobs(); // Assuming getJobs exists and is functional
+// $jobs = getJobs(); // No longer needed for initial render, JS will fetch
 // $applications = getApplications(); // Assuming getApplications exists and is functional
 // $media = getMedia(); // Assuming getMedia exists and is functional
 
@@ -651,6 +651,7 @@ $pages = getPages();
             // and update the dashboard stat.
             loadPages();
             loadNews(); // Load news dynamically
+            loadJobs(); // Load jobs dynamically
         });
     </script>
 </body>

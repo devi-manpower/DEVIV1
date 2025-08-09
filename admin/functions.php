@@ -258,6 +258,146 @@ function deleteNews($id, $csrf_token) {
     }
 }
 
+// --- Job Management Functions ---
+
+function getJobs() {
+    global $pdo;
+    try {
+        $stmt = $pdo->query("SELECT id, title, title_vn, company, location, status, is_featured, created_at, updated_at FROM jobs ORDER BY updated_at DESC");
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log("Error fetching jobs: " . $e->getMessage());
+        return [];
+    }
+}
+
+function getJobById($id) {
+    global $pdo;
+    try {
+        $stmt = $pdo->prepare("SELECT * FROM jobs WHERE id = :id");
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log("Error fetching job by ID: " . $e->getMessage());
+        return null;
+    }
+}
+
+function saveJob($data) {
+    global $pdo;
+
+    // Validate CSRF token
+    if (!validateCsrfToken($data['csrf_token'])) {
+        return ['success' => false, 'message' => 'CSRF token invalid.'];
+    }
+
+    // Sanitize input data
+    $id = isset($data['id']) ? (int)$data['id'] : null;
+    $title = sanitizeInput($data['title']);
+    $title_vn = sanitizeInput($data['title_vn']);
+    $company = sanitizeInput($data['company']);
+    $company_vn = sanitizeInput($data['company_vn']);
+    $location = sanitizeInput($data['location']);
+    $location_vn = sanitizeInput($data['location_vn']);
+    $salary = sanitizeInput($data['salary']);
+    $salary_vn = sanitizeInput($data['salary_vn']);
+    $description = $data['description']; // Allow HTML for rich text editor
+    $description_vn = $data['description_vn']; // Allow HTML for rich text editor
+    $requirements = $data['requirements']; // Allow HTML for rich text editor
+    $requirements_vn = $data['requirements_vn']; // Allow HTML for rich text editor
+    $benefits = $data['benefits']; // Allow HTML for rich text editor
+    $benefits_vn = $data['benefits_vn']; // Allow HTML for rich text editor
+    $contact_email = sanitizeInput($data['contact_email']);
+    $contact_phone = sanitizeInput($data['contact_phone']);
+    $status = sanitizeInput($data['status']);
+    $is_featured = isset($data['is_featured']) ? 1 : 0;
+    $created_by = $_SESSION['user_id'] ?? 1; // Assuming user_id is stored in session, default to 1
+
+    // Basic validation
+    if (empty($title) || empty($company) || empty($location) || empty($description)) {
+        return ['success' => false, 'message' => 'Title, company, location, and description are required.'];
+    }
+
+    try {
+        if ($id) {
+            // Update existing job
+            $stmt = $pdo->prepare("UPDATE jobs SET 
+                title = :title, 
+                title_vn = :title_vn, 
+                company = :company, 
+                company_vn = :company_vn, 
+                location = :location, 
+                location_vn = :location_vn, 
+                salary = :salary, 
+                salary_vn = :salary_vn, 
+                description = :description, 
+                description_vn = :description_vn, 
+                requirements = :requirements, 
+                requirements_vn = :requirements_vn, 
+                benefits = :benefits, 
+                benefits_vn = :benefits_vn, 
+                contact_email = :contact_email, 
+                contact_phone = :contact_phone, 
+                status = :status, 
+                is_featured = :is_featured, 
+                updated_at = NOW() 
+                WHERE id = :id");
+            $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        } else {
+            // Insert new job
+            $stmt = $pdo->prepare("INSERT INTO jobs (title, title_vn, company, company_vn, location, location_vn, salary, salary_vn, description, description_vn, requirements, requirements_vn, benefits, benefits_vn, contact_email, contact_phone, status, is_featured, created_by, created_at, updated_at) VALUES (
+                :title, :title_vn, :company, :company_vn, :location, :location_vn, :salary, :salary_vn, :description, :description_vn, :requirements, :requirements_vn, :benefits, :benefits_vn, :contact_email, :contact_phone, :status, :is_featured, :created_by, NOW(), NOW())");
+            $stmt->bindParam(':created_by', $created_by, PDO::PARAM_INT);
+        }
+
+        $stmt->bindParam(':title', $title);
+        $stmt->bindParam(':title_vn', $title_vn);
+        $stmt->bindParam(':company', $company);
+        $stmt->bindParam(':company_vn', $company_vn);
+        $stmt->bindParam(':location', $location);
+        $stmt->bindParam(':location_vn', $location_vn);
+        $stmt->bindParam(':salary', $salary);
+        $stmt->bindParam(':salary_vn', $salary_vn);
+        $stmt->bindParam(':description', $description);
+        $stmt->bindParam(':description_vn', $description_vn);
+        $stmt->bindParam(':requirements', $requirements);
+        $stmt->bindParam(':requirements_vn', $requirements_vn);
+        $stmt->bindParam(':benefits', $benefits);
+        $stmt->bindParam(':benefits_vn', $benefits_vn);
+        $stmt->bindParam(':contact_email', $contact_email);
+        $stmt->bindParam(':contact_phone', $contact_phone);
+        $stmt->bindParam(':status', $status);
+        $stmt->bindParam(':is_featured', $is_featured, PDO::PARAM_INT);
+        
+        $stmt->execute();
+
+        return ['success' => true, 'message' => 'Job saved successfully.'];
+    } catch (PDOException $e) {
+        error_log("Error saving job: " . $e->getMessage());
+        return ['success' => false, 'message' => 'Database error: ' . $e->getMessage()];
+    }
+}
+
+function deleteJob($id, $csrf_token) {
+    global $pdo;
+
+    // Validate CSRF token
+    if (!validateCsrfToken($csrf_token)) {
+        return ['success' => false, 'message' => 'CSRF token invalid.'];
+    }
+
+    try {
+        $stmt = $pdo->prepare("DELETE FROM jobs WHERE id = :id");
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        return ['success' => true, 'message' => 'Job deleted successfully.'];
+    } catch (PDOException $e) {
+        error_log("Error deleting job: " . $e->getMessage());
+        return ['success' => false, 'message' => 'Database error: ' . $e->getMessage()];
+    }
+}
+
 
 // Handle AJAX requests
 if (isset($_POST['action'])) {
@@ -278,6 +418,14 @@ if (isset($_POST['action'])) {
             $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
             $csrf_token = $_POST['csrf_token'] ?? '';
             echo json_encode(deleteNews($id, $csrf_token));
+            break;
+        case 'save_job':
+            echo json_encode(saveJob($_POST));
+            break;
+        case 'delete_job':
+            $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+            $csrf_token = $_POST['csrf_token'] ?? '';
+            echo json_encode(deleteJob($id, $csrf_token));
             break;
         default:
             echo json_encode(['success' => false, 'message' => 'Invalid action.']);
@@ -312,6 +460,19 @@ if (isset($_GET['action'])) {
                 }
             } else {
                 echo json_encode(['success' => true, 'news' => getNews()]);
+            }
+            break;
+        case 'get_jobs':
+            $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+            if ($id > 0) {
+                $job = getJobById($id);
+                if ($job) {
+                    echo json_encode(['success' => true, 'job' => $job]);
+                } else {
+                    echo json_encode(['success' => false, 'message' => 'Job not found.']);
+                }
+            } else {
+                echo json_encode(['success' => true, 'jobs' => getJobs()]);
             }
             break;
         default:

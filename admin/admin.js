@@ -513,13 +513,50 @@ function deleteNews(newsId, newsTitle) {
     }
 }
 
-// Jobs verwalten (Placeholder for now, will be updated later)
+// Jobs verwalten
 function loadJobs() {
+    fetch('functions.php?action=get_jobs')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                renderJobsList(data.jobs);
+                updateDashboardStat('jobs', data.jobs.length);
+            } else {
+                showNotification('Fehler beim Laden der Jobs: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching jobs:', error);
+            showNotification('Netzwerkfehler beim Laden der Jobs.', 'error');
+        });
+}
+
+function renderJobsList(jobs) {
     const listContent = document.querySelector('#jobs .list-content');
     if (listContent) {
-        listContent.innerHTML = '<div class="empty-state"><p>Job-Daten werden geladen...</p></div>';
+        if (jobs.length === 0) {
+            listContent.innerHTML = '<div class="empty-state"><p>Keine Job-Angebote vorhanden</p></div>';
+            return;
+        }
+        listContent.innerHTML = jobs.map(job => `
+            <div class="list-item">
+                <div class="item-info" onclick="editJob(${job.id})">
+                    <h4>${job.title || 'Unbekannter Titel'}</h4>
+                    <p>${job.company || 'Unbekanntes Unternehmen'} - ${job.location || 'Unbekannter Standort'}</p>
+                    <small>Zuletzt aktualisiert: ${formatDate(job.updated_at)}</small>
+                </div>
+                <div class="item-actions">
+                    <span class="status-badge ${getStatusClass(job.status)}">
+                        ${getStatusText(job.status)}
+                    </span>
+                    ${job.is_featured == 1 ? '<span class="status-badge featured">Featured</span>' : ''}
+                    <button class="btn-delete" onclick="event.stopPropagation(); deleteJob(${job.id}, '${escapeHtml(job.title)}')" title="Job löschen">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `).join('');
     }
-    updateDashboardStat('jobs', 0); // Reset or fetch actual count
 }
 
 function showJobEditor() {
@@ -538,6 +575,7 @@ function closeJobEditor() {
     if (editor) {
         editor.style.display = 'none';
         currentEditingItem = null;
+        loadJobs(); // Reload jobs list after closing editor
     }
 }
 
@@ -563,19 +601,46 @@ function initQuillEditorsForJob() {
 }
 
 function editJob(jobId) {
-    showNotification('Job-Daten werden geladen...', 'info');
-    // Example of how to set content for Quill (assuming jobData is fetched)
-    // jobDescriptionEditor.root.innerHTML = jobData.description || '';
-    // jobDescriptionEditorVn.root.innerHTML = jobData.description_vn || '';
-    // jobRequirementsEditor.root.innerHTML = jobData.requirements || '';
-    // jobRequirementsEditorVn.root.innerHTML = jobData.requirements_vn || '';
-    // jobBenefitsEditor.root.innerHTML = jobData.benefits || '';
-    // jobBenefitsEditorVn.root.innerHTML = jobData.benefits_vn || '';
-    showJobEditor();
+    fetch(`functions.php?action=get_jobs&id=${jobId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.job) {
+                const jobData = data.job;
+                currentEditingItem = jobData;
+                
+                document.getElementById('job_title').value = jobData.title || '';
+                document.getElementById('job_company').value = jobData.company || '';
+                document.getElementById('job_location').value = jobData.location || '';
+                document.getElementById('job_salary').value = jobData.salary || '';
+                document.getElementById('job_title_vn').value = jobData.title_vn || '';
+                document.getElementById('job_company_vn').value = jobData.company_vn || '';
+                document.getElementById('job_location_vn').value = jobData.location_vn || '';
+                document.getElementById('job_salary_vn').value = jobData.salary_vn || '';
+                document.getElementById('job_contact_email').value = jobData.contact_email || '';
+                document.getElementById('job_contact_phone').value = jobData.contact_phone || '';
+                document.getElementById('job_status').value = jobData.status || 'draft';
+                document.getElementById('job_featured').checked = jobData.is_featured == 1;
+                
+                initQuillEditorsForJob(); // Ensure editors are initialized
+                jobDescriptionEditor.root.innerHTML = jobData.description || '';
+                jobDescriptionEditorVn.root.innerHTML = jobData.description_vn || '';
+                jobRequirementsEditor.root.innerHTML = jobData.requirements || '';
+                jobRequirementsEditorVn.root.innerHTML = jobData.requirements_vn || '';
+                jobBenefitsEditor.root.innerHTML = jobData.benefits || '';
+                jobBenefitsEditorVn.root.innerHTML = jobData.benefits_vn || '';
+                
+                showJobEditor();
+            } else {
+                showNotification('Fehler beim Laden der Job-Daten: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching job:', error);
+            showNotification('Netzwerkfehler beim Laden der Job-Daten.', 'error');
+        });
 }
 
 function clearJobForm() {
-    // Clear form fields
     document.getElementById('job_title').value = '';
     document.getElementById('job_company').value = '';
     document.getElementById('job_location').value = '';
@@ -596,10 +661,34 @@ function clearJobForm() {
     document.getElementById('job_contact_phone').value = '';
     document.getElementById('job_status').value = 'draft';
     document.getElementById('job_featured').checked = false;
+    currentEditingItem = null;
 }
 
 function deleteJob(jobId, jobTitle) {
-    showNotification('Job-Löschung nicht implementiert.', 'info');
+    if (confirm(`Möchten Sie den Job "${jobTitle}" wirklich löschen?`)) {
+        const formData = new FormData();
+        formData.append('action', 'delete_job');
+        formData.append('id', jobId);
+        formData.append('csrf_token', document.getElementById('csrf_token').value);
+        
+        fetch('functions.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Job erfolgreich gelöscht', 'success');
+                loadJobs(); // Reload list
+            } else {
+                showNotification('Fehler beim Löschen des Jobs: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error deleting job:', error);
+            showNotification('Netzwerkfehler beim Löschen des Jobs.', 'error');
+        });
+    }
 }
 
 // Bewerbungen verwalten (Placeholder for now, will be updated later)
@@ -715,7 +804,7 @@ function handleFormSubmit(e) {
             saveNews(form);
             break;
         case 'save_job':
-            showNotification('Job-Speicherung nicht implementiert.', 'info');
+            saveJob(form);
             break;
         case 'upload_media':
             showNotification('Medien-Upload nicht implementiert.', 'info');
@@ -779,6 +868,32 @@ function saveNews(form) {
     .catch(error => {
         console.error('Error saving news:', error);
         showNotification('Netzwerkfehler beim Speichern des News-Artikels.', 'error');
+    });
+}
+
+function saveJob(form) {
+    const formData = new FormData(form);
+    if (currentEditingItem && currentEditingItem.id) {
+        formData.append('id', currentEditingItem.id);
+    }
+    formData.append('csrf_token', document.getElementById('csrf_token').value);
+
+    fetch('functions.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Job erfolgreich gespeichert', 'success');
+            closeJobEditor();
+        } else {
+            showNotification('Fehler beim Speichern des Jobs: ' + data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error saving job:', error);
+        showNotification('Netzwerkfehler beim Speichern des Jobs.', 'error');
     });
 }
 
