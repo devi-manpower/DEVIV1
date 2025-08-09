@@ -1,0 +1,113 @@
+/* DEVI Career Solutions - Dark Mode Styles */
+
+/* Dark mode variables */
+.dark-mode {
+    --bg-primary: #1a1a1a;
+    --bg-secondary: #2d2d2d;
+    --text-primary: #ffffff;
+    --text-secondary: #cccccc;
+    --border-color: #404040;
+    --shadow-color: rgba(0, 0, 0, 0.3);
+    --card-bg: #2d2d2d;
+    --input-bg: #404040;
+}
+
+/* Dark mode specific styles */
+.dark-mode {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.dark-mode .header {
+    background: rgba(26, 26, 26, 0.95);
+    backdrop-filter: blur(10px);
+}
+
+.dark-mode .nav-link {
+    color: var(--text-primary);
+}
+
+.dark-mode .service-card,
+.dark-mode .job-card,
+.dark-mode .news-card,
+.dark-mode .contact-info-card {
+    background: var(--card-bg);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.dark-mode .form-group input,
+.dark-mode .form-group select,
+.dark-mode .form-group textarea {
+    background: var(--input-bg);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.dark-mode .footer {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+/* Theme toggle button styles */
+.theme-toggle {
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    margin-right: 15px;
+}
+
+.theme-toggle:hover {
+    background: rgba(0, 123, 255, 0.1);
+    transform: scale(1.1);
+}
+
+.theme-toggle.active {
+    color: #ffd700;
+    transform: rotate(180deg);
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Dark mode mobile menu */
+.dark-mode .mobile-menu {
+    background: rgba(26, 26, 26, 0.95);
+}
+
+.dark-mode .mobile-menu .nav-link,
+.dark-mode .mobile-dropdown-btn {
+    color: var(--text-primary);
+    border-bottom-color: var(--border-color);
+}
+
+.dark-mode .mobile-dropdown-content {
+    background: var(--bg-secondary);
+}
+
+.dark-mode .mobile-dropdown-content a {
+    color: var(--text-primary);
+    border-bottom-color: var(--border-color);
+}
+
+.dark-mode .mobile-dropdown-content a:hover {
+    background: var(--primary);
+    color: white;
+}
+
+.dark-mode .hamburger span {
+    background: var(--text-primary);
+}
+
+/* Dark mode transitions */
+body {
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
