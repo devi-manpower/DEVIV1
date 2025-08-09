@@ -95,6 +95,54 @@ class LanguageManager {
                 'cookie-settings-marketing-description': 'Diese Cookies werden verwendet, um relevante Werbung anzuzeigen.',
                 'cookie-settings-save': 'Einstellungen speichern',
                 'cookie-settings-cancel': 'Abbrechen',
+                // Job-specific translations
+                'job-status-active': 'Aktiv',
+                'job-status-closed': 'Geschlossen',
+                'job-featured': 'Hervorgehoben',
+                'view-details': 'Details ansehen',
+                'no-featured-jobs': 'Keine hervorgehobenen Jobs verfügbar.',
+                'no-jobs-found': 'Keine Jobs gefunden, die Ihren Kriterien entsprechen.',
+                'job-not-found': 'Job nicht gefunden.',
+                'job-id-missing': 'Job-ID fehlt.',
+                'try-different-search': 'Bitte versuchen Sie eine andere Suche oder passen Sie die Filter an.',
+                'job-description-title': 'Jobbeschreibung',
+                'job-requirements-title': 'Anforderungen',
+                'job-benefits-title': 'Vorteile',
+                'apply-now': 'Jetzt bewerben',
+                'apply-for-job': 'Für diesen Job bewerben',
+                'company-info-title': 'Unternehmensinformationen',
+                'visit-company-website': 'Website besuchen',
+                'similar-jobs-title': 'Ähnliche Jobs',
+                'example-job-title': 'Beispiel Jobtitel',
+                'example-company': 'Beispiel Unternehmen',
+                'example-location': 'Beispiel Ort',
+                'example-job-title-2': 'Beispiel Jobtitel 2',
+                'example-company-2': 'Beispiel Unternehmen 2',
+                'example-location-2': 'Beispiel Ort 2',
+                'search-jobs-placeholder': 'Stellentitel, Unternehmen, Stichwort...',
+                'location-filter-placeholder': 'Ort',
+                'search-button': 'Suchen',
+                'clear-filters': 'Filter löschen',
+                'total-jobs-found': 'Jobs gefunden',
+                'list-view': 'Listenansicht',
+                'grid-view': 'Rasteransicht',
+                'not-specified': 'Nicht angegeben',
+                // News-specific translations
+                'no-news-available': 'Keine News verfügbar.',
+                'news-not-found': 'News-Artikel nicht gefunden.',
+                'news-id-missing': 'News-ID fehlt.',
+                'general-category': 'Allgemein',
+                'read-more': 'Weiterlesen',
+                'views': 'Aufrufe',
+                'news-featured': 'Hervorgehoben',
+                'share-this-article': 'Teilen:',
+                'related-news-title': 'Ähnliche Artikel',
+                'no-related-news': 'Keine ähnlichen Artikel gefunden.',
+                'check-back-later': 'Bitte schauen Sie später noch einmal vorbei.',
+                'current-news-title': 'Aktueller News-Artikel', // Placeholder for dynamic title
+                // Months for date formatting
+                'month-jan': 'Jan', 'month-feb': 'Feb', 'month-mar': 'Mär', 'month-apr': 'Apr', 'month-may': 'Mai', 'month-jun': 'Jun',
+                'month-jul': 'Jul', 'month-aug': 'Aug', 'month-sep': 'Sep', 'month-oct': 'Okt', 'month-nov': 'Nov', 'month-dec': 'Dez',
             },
             vi: {
                 'nav-home': 'Trang chủ',
@@ -187,6 +235,54 @@ class LanguageManager {
                 'cookie-settings-marketing-description': 'Những cookie này được sử dụng để hiển thị quảng cáo có liên quan.',
                 'cookie-settings-save': 'Lưu cài đặt',
                 'cookie-settings-cancel': 'Hủy bỏ',
+                // Job-specific translations
+                'job-status-active': 'Đang tuyển',
+                'job-status-closed': 'Đã đóng',
+                'job-featured': 'Nổi bật',
+                'view-details': 'Xem chi tiết',
+                'no-featured-jobs': 'Không có việc làm nổi bật nào.',
+                'no-jobs-found': 'Không tìm thấy việc làm nào phù hợp với tiêu chí của bạn.',
+                'job-not-found': 'Không tìm thấy việc làm.',
+                'job-id-missing': 'Thiếu ID việc làm.',
+                'try-different-search': 'Vui lòng thử tìm kiếm khác hoặc điều chỉnh bộ lọc.',
+                'job-description-title': 'Mô tả công việc',
+                'job-requirements-title': 'Yêu cầu',
+                'job-benefits-title': 'Quyền lợi',
+                'apply-now': 'Ứng tuyển ngay',
+                'apply-for-job': 'Ứng tuyển cho vị trí này',
+                'company-info-title': 'Thông tin công ty',
+                'visit-company-website': 'Truy cập trang web công ty',
+                'similar-jobs-title': 'Việc làm tương tự',
+                'example-job-title': 'Tiêu đề việc làm mẫu',
+                'example-company': 'Công ty mẫu',
+                'example-location': 'Địa điểm mẫu',
+                'example-job-title-2': 'Tiêu đề việc làm mẫu 2',
+                'example-company-2': 'Công ty mẫu 2',
+                'example-location-2': 'Địa điểm mẫu 2',
+                'search-jobs-placeholder': 'Chức danh, công ty, từ khóa...',
+                'location-filter-placeholder': 'Địa điểm',
+                'search-button': 'Tìm kiếm',
+                'clear-filters': 'Xóa bộ lọc',
+                'total-jobs-found': 'Việc làm được tìm thấy',
+                'list-view': 'Chế độ danh sách',
+                'grid-view': 'Chế độ lưới',
+                'not-specified': 'Không xác định',
+                // News-specific translations
+                'no-news-available': 'Không có tin tức nào.',
+                'news-not-found': 'Không tìm thấy bài viết tin tức.',
+                'news-id-missing': 'Thiếu ID tin tức.',
+                'general-category': 'Chung',
+                'read-more': 'Đọc thêm',
+                'views': 'Lượt xem',
+                'news-featured': 'Nổi bật',
+                'share-this-article': 'Chia sẻ:',
+                'related-news-title': 'Bài viết liên quan',
+                'no-related-news': 'Không tìm thấy bài viết liên quan.',
+                'check-back-later': 'Vui lòng kiểm tra lại sau.',
+                'current-news-title': 'Bài viết tin tức hiện tại', // Placeholder for dynamic title
+                // Months for date formatting
+                'month-jan': 'Thg 1', 'month-feb': 'Thg 2', 'month-mar': 'Thg 3', 'month-apr': 'Thg 4', 'month-may': 'Thg 5', 'month-jun': 'Thg 6',
+                'month-jul': 'Thg 7', 'month-aug': 'Thg 8', 'month-sep': 'Thg 9', 'month-oct': 'Thg 10', 'month-nov': 'Thg 11', 'month-dec': 'Thg 12',
             }
         };
         this.init();
@@ -248,6 +344,47 @@ class LanguageManager {
         const mobileLangToggle = document.getElementById('mobile-language-toggle');
         if (mobileLangToggle) {
             mobileLangToggle.textContent = this.currentLang === 'de' ? 'VI' : 'DE';
+        }
+        
+        // Re-render dynamic content if managers exist
+        if (window.newsManager) {
+            const allNewsContainer = document.querySelector('#news-container');
+            if (allNewsContainer) {
+                window.newsManager.loadLatestNews(allNewsContainer, 12);
+            }
+            const featuredNewsContainer = document.querySelector('.latest-news .news-grid');
+            if (featuredNewsContainer) {
+                window.newsManager.loadFeaturedNews(featuredNewsContainer, 3);
+            }
+            // For news-detail page
+            const newsDetailContainer = document.getElementById('news-detail-container');
+            if (newsDetailContainer) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const newsId = urlParams.get('id');
+                if (newsId) {
+                    window.newsManager.loadSingleNews(newsId, newsDetailContainer);
+                }
+            }
+        }
+
+        if (window.jobManager) {
+            const allJobsContainer = document.querySelector('#jobs-grid');
+            if (allJobsContainer) {
+                window.jobManager.loadAllJobs(allJobsContainer, 1, window.jobManager.currentSearchTerm, window.jobManager.currentLocation);
+            }
+            const featuredJobsContainer = document.querySelector('.featured-jobs .jobs-grid');
+            if (featuredJobsContainer) {
+                window.jobManager.loadFeaturedJobs(featuredJobsContainer, 3);
+            }
+            // For job-detail page
+            const jobDetailContainer = document.getElementById('job-detail-container');
+            if (jobDetailContainer) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const jobId = urlParams.get('id');
+                if (jobId) {
+                    window.jobManager.loadSingleJob(jobId, jobDetailContainer);
+                }
+            }
         }
     }
 
