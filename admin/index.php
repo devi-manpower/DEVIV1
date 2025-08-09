@@ -19,7 +19,7 @@ $pages = getPages();
 // $news = getNews(); // No longer needed for initial render, JS will fetch
 // $jobs = getJobs(); // No longer needed for initial render, JS will fetch
 // $applications = getApplications(); // No longer needed for initial render, JS will fetch
-// $media = getMedia(); // Assuming getMedia exists and is functional
+// $media = getMedia(); // No longer needed for initial render, JS will fetch
 
 ?>
 <!DOCTYPE html>
@@ -540,7 +540,8 @@ $pages = getPages();
                             <p>Dateien hierher ziehen oder klicken zum Hochladen</p>
                             <input type="file" id="media_files" name="media_files[]" multiple accept="image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
                         </div>
-                        <button type="submit" class="btn btn-success" style="display: none;">Hochladen</button>
+                        <!-- The submit button is not strictly needed if handleFileUpload is triggered on change/drop -->
+                        <!-- <button type="submit" class="btn btn-success" style="display: none;">Hochladen</button> -->
                     </form>
                 </div>
                 <div class="media-grid">
@@ -653,6 +654,7 @@ $pages = getPages();
             loadNews(); // Load news dynamically
             loadJobs(); // Load jobs dynamically
             loadApplications(); // Load applications dynamically
+            loadMedia(); // Load media dynamically
         });
     </script>
 </body>

@@ -459,6 +459,119 @@ function updateApplicationStatus($id, $newStatus, $csrf_token) {
     }
 }
 
+// --- Media Management Functions ---
+
+function getMedia() {
+    global $pdo;
+    try {
+        $stmt = $pdo->query("SELECT id, filename, original_name, file_type, file_size, upload_path, alt_text, created_at FROM media ORDER BY created_at DESC");
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log("Error fetching media: " . $e->getMessage());
+        return [];
+    }
+}
+
+function uploadMedia($files, $csrf_token) {
+    global $pdo;
+
+    // Validate CSRF token
+    if (!validateCsrfToken($csrf_token)) {
+        return ['success' => false, 'message' => 'CSRF token invalid.'];
+    }
+
+    $uploadDir = __DIR__ . '/../uploads/media/';
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0777, true);
+    }
+
+    $uploadedFiles = [];
+    $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+    $maxFileSize = 5 * 1024 * 1024; // 5 MB
+
+    foreach ($files['name'] as $key => $name) {
+        $originalName = sanitizeInput($name);
+        $fileTmpName = $files['tmp_name'][$key];
+        $fileSize = $files['size'][$key];
+        $fileType = $files['type'][$key];
+        $fileError = $files['error'][$key];
+
+        if ($fileError !== UPLOAD_ERR_OK) {
+            $uploadedFiles[] = ['success' => false, 'message' => 'Upload error: ' . $fileError . ' for ' . $originalName];
+            continue;
+        }
+
+        if (!in_array($fileType, $allowedTypes)) {
+            $uploadedFiles[] = ['success' => false, 'message' => 'Invalid file type for ' . $originalName];
+            continue;
+        }
+
+        if ($fileSize > $maxFileSize) {
+            $uploadedFiles[] = ['success' => false, 'message' => 'File too large for ' . $originalName];
+            continue;
+        }
+
+        $fileExtension = pathinfo($originalName, PATHINFO_EXTENSION);
+        $newFileName = uniqid('media_') . '.' . $fileExtension;
+        $destination = $uploadDir . $newFileName;
+        $relativePath = 'uploads/media/' . $newFileName;
+
+        if (move_uploaded_file($fileTmpName, $destination)) {
+            try {
+                $stmt = $pdo->prepare("INSERT INTO media (filename, original_name, file_type, file_size, upload_path, uploaded_by, created_at) VALUES (:filename, :original_name, :file_type, :file_size, :upload_path, :uploaded_by, NOW())");
+                $stmt->bindParam(':filename', $newFileName);
+                $stmt->bindParam(':original_name', $originalName);
+                $stmt->bindParam(':file_type', $fileType);
+                $stmt->bindParam(':file_size', $fileSize, PDO::PARAM_INT);
+                $stmt->bindParam(':upload_path', $relativePath);
+                $stmt->bindParam(':uploaded_by', $_SESSION['user_id'], PDO::PARAM_INT);
+                $stmt->execute();
+                $uploadedFiles[] = ['success' => true, 'message' => $originalName . ' uploaded successfully.', 'file' => ['id' => $pdo->lastInsertId(), 'filename' => $newFileName, 'original_name' => $originalName, 'upload_path' => $relativePath]];
+            } catch (PDOException $e) {
+                error_log("Error saving media to DB: " . $e->getMessage());
+                unlink($destination); // Delete file if DB insert fails
+                $uploadedFiles[] = ['success' => false, 'message' => 'Database error for ' . $originalName . ': ' . $e->getMessage()];
+            }
+        } else {
+            $uploadedFiles[] = ['success' => false, 'message' => 'Failed to move uploaded file for ' . $originalName];
+        }
+    }
+    return ['success' => true, 'results' => $uploadedFiles];
+}
+
+function deleteMedia($id, $csrf_token) {
+    global $pdo;
+
+    // Validate CSRF token
+    if (!validateCsrfToken($csrf_token)) {
+        return ['success' => false, 'message' => 'CSRF token invalid.'];
+    }
+
+    try {
+        $stmt = $pdo->prepare("SELECT upload_path FROM media WHERE id = :id");
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        $mediaItem = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($mediaItem) {
+            $filePath = __DIR__ . '/../' . $mediaItem['upload_path'];
+            if (file_exists($filePath)) {
+                unlink($filePath); // Delete file from server
+            }
+
+            $stmt = $pdo->prepare("DELETE FROM media WHERE id = :id");
+            $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+            $stmt->execute();
+            return ['success' => true, 'message' => 'Media item deleted successfully.'];
+        } else {
+            return ['success' => false, 'message' => 'Media item not found.'];
+        }
+    } catch (PDOException $e) {
+        error_log("Error deleting media: " . $e->getMessage());
+        return ['success' => false, 'message' => 'Database error: ' . $e->getMessage()];
+    }
+}
+
 
 // Handle AJAX requests
 if (isset($_POST['action'])) {
@@ -493,6 +606,15 @@ if (isset($_POST['action'])) {
             $newStatus = $_POST['status'] ?? '';
             $csrf_token = $_POST['csrf_token'] ?? '';
             echo json_encode(updateApplicationStatus($id, $newStatus, $csrf_token));
+            break;
+        case 'upload_media':
+            $csrf_token = $_POST['csrf_token'] ?? '';
+            echo json_encode(uploadMedia($_FILES['media_files'], $csrf_token));
+            break;
+        case 'delete_media':
+            $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+            $csrf_token = $_POST['csrf_token'] ?? '';
+            echo json_encode(deleteMedia($id, $csrf_token));
             break;
         default:
             echo json_encode(['success' => false, 'message' => 'Invalid action.']);
@@ -554,6 +676,9 @@ if (isset($_GET['action'])) {
             } else {
                 echo json_encode(['success' => false, 'message' => 'Application not found.']);
             }
+            break;
+        case 'get_media':
+            echo json_encode(['success' => true, 'media' => getMedia()]);
             break;
         default:
             echo json_encode(['success' => false, 'message' => 'Invalid action.']);

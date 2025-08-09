@@ -857,11 +857,46 @@ function updateApplicationStatus(appId, newStatus) {
     });
 }
 
-// Medien verwalten (Placeholder for now, will be updated later)
+// Medien verwalten
 function loadMedia() {
+    fetch('functions.php?action=get_media')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                renderMediaGrid(data.media);
+            } else {
+                showNotification('Fehler beim Laden der Medien: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching media:', error);
+            showNotification('Netzwerkfehler beim Laden der Medien.', 'error');
+        });
+}
+
+function renderMediaGrid(media) {
     const mediaGrid = document.querySelector('.media-grid');
     if (mediaGrid) {
-        mediaGrid.innerHTML = '<div class="empty-state"><p>Medien-Daten werden geladen...</p></div>';
+        if (media.length === 0) {
+            mediaGrid.innerHTML = '<div class="empty-state"><p>Keine Medien-Dateien vorhanden.</p></div>';
+            return;
+        }
+        mediaGrid.innerHTML = media.map(item => `
+            <div class="media-item">
+                <div class="media-preview">
+                    ${isImage(item.filename) ? `<img src="../${item.upload_path}" alt="${item.original_name}">` : `<i class="fas fa-file"></i>`}
+                </div>
+                <div class="media-info">
+                    <h4>${item.original_name}</h4>
+                    <p>${item.file_type}</p>
+                    <small>${(item.file_size / 1024 / 1024).toFixed(2)} MB</small>
+                </div>
+                <div class="media-actions">
+                    <button class="btn btn-info btn-sm" onclick="copyMediaUrl('../${item.upload_path}')"><i class="fas fa-copy"></i> URL kopieren</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteMedia(${item.id}, '${escapeHtml(item.original_name)}')"><i class="fas fa-trash"></i> Löschen</button>
+                </div>
+            </div>
+        `).join('');
     }
 }
 
@@ -879,14 +914,40 @@ function copyMediaUrl(url) {
     });
 }
 
-function deleteMedia(mediaId) {
-    showNotification('Medien-Löschung nicht implementiert.', 'info');
+function deleteMedia(mediaId, mediaName) {
+    if (confirm(`Möchten Sie die Datei "${mediaName}" wirklich löschen?`)) {
+        const formData = new FormData();
+        formData.append('action', 'delete_media');
+        formData.append('id', mediaId);
+        formData.append('csrf_token', document.getElementById('csrf_token').value);
+        
+        fetch('functions.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Medien-Datei erfolgreich gelöscht', 'success');
+                loadMedia(); // Reload list
+            } else {
+                showNotification('Fehler beim Löschen der Medien-Datei: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error deleting media:', error);
+            showNotification('Netzwerkfehler beim Löschen der Medien-Datei.', 'error');
+        });
+    }
 }
 
-// Drag & Drop für Media Upload (Placeholder for now, will be updated later)
+// Drag & Drop für Media Upload
 function setupDragAndDrop() {
     const uploadArea = document.getElementById('upload-area');
-    if (uploadArea) {
+    const mediaFilesInput = document.getElementById('media_files');
+    const uploadForm = document.getElementById('media-upload-form');
+
+    if (uploadArea && mediaFilesInput && uploadForm) {
         uploadArea.addEventListener('dragover', function(e) {
             e.preventDefault();
             this.classList.add('dragover');
@@ -902,17 +963,66 @@ function setupDragAndDrop() {
             this.classList.remove('dragover');
             
             const files = e.dataTransfer.files;
+            mediaFilesInput.files = files; // Assign dropped files to input
             handleFileUpload(files);
         });
         
         uploadArea.addEventListener('click', function() {
-            document.getElementById('media_files').click();
+            mediaFilesInput.click();
+        });
+
+        mediaFilesInput.addEventListener('change', function() {
+            handleFileUpload(this.files);
         });
     }
 }
 
 function handleFileUpload(files) {
-    showNotification('Datei-Upload nicht implementiert.', 'info');
+    if (files.length === 0) {
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('action', 'upload_media');
+    formData.append('csrf_token', document.getElementById('csrf_token').value);
+    for (let i = 0; i < files.length; i++) {
+        formData.append('media_files[]', files[i]);
+    }
+
+    showNotification('Dateien werden hochgeladen...', 'info');
+
+    fetch('functions.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            let successCount = 0;
+            let errorMessages = [];
+            data.results.forEach(result => {
+                if (result.success) {
+                    successCount++;
+                } else {
+                    errorMessages.push(result.message);
+                }
+            });
+
+            if (successCount > 0) {
+                showNotification(`${successCount} Datei(en) erfolgreich hochgeladen!`, 'success');
+            }
+            if (errorMessages.length > 0) {
+                showNotification(`Fehler beim Hochladen: ${errorMessages.join(', ')}`, 'error');
+            }
+            loadMedia(); // Reload media list
+        } else {
+            showNotification('Fehler beim Hochladen: ' + data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error uploading files:', error);
+        showNotification('Netzwerkfehler beim Hochladen der Dateien.', 'error');
+    });
 }
 
 // Einstellungen (Placeholder for now, will be updated later)
@@ -952,7 +1062,7 @@ function handleFormSubmit(e) {
             saveJob(form);
             break;
         case 'upload_media':
-            showNotification('Medien-Upload nicht implementiert.', 'info');
+            // This case is handled by handleFileUpload directly now
             break;
         case 'save_settings':
             showNotification('Einstellungen-Speicherung nicht implementiert.', 'info');
