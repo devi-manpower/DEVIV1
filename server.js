@@ -19,7 +19,7 @@ app.use(helmet({
             fontSrc: ["'self'", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com"],
             scriptSrc: ["'self'", "'unsafe-inline'"],
             imgSrc: ["'self'", "data:", "https:"],
-            connectSrc: ["'self'"],
+            connectSrc: ["'self'", "http://localhost:3000"], // Allow connection to self for internal API calls
             frameSrc: ["'none'"],
             objectSrc: ["'none'"],
             upgradeInsecureRequests: []
@@ -70,8 +70,8 @@ app.use(express.static('.', {
 app.use('/api/', limiter);
 app.use('/api/contact', contactLimiter);
 
-// SMTP Configuration
-const transporter = nodemailer.createTransport({
+// SMTP Configuration (default transporter)
+const defaultTransporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: process.env.SMTP_PORT,
     secure: process.env.SMTP_SECURE === 'true', // true for 465, false for other ports
@@ -85,7 +85,7 @@ const transporter = nodemailer.createTransport({
 });
 
 // Verify SMTP connection
-transporter.verify(function(error, success) {
+defaultTransporter.verify(function(error, success) {
     if (error) {
         console.log('SMTP Server Error:', error);
     } else {
@@ -182,6 +182,26 @@ const emailTemplates = {
                 </div>
             </div>
         `
+    }),
+
+    testEmail: (toEmail) => ({
+        subject: 'DEVI CMS: Test E-Mail erfolgreich!',
+        html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                <h2 style="color: #2c3e50;">DEVI CMS Test E-Mail</h2>
+                <div style="background-color: #f8f9fa; padding: 20px; border-radius: 5px; margin: 20px 0;">
+                    <p>Dies ist eine Test-E-Mail von Ihrem DEVI CMS.</p>
+                    <p>Wenn Sie diese E-Mail erhalten, sind Ihre SMTP-Einstellungen korrekt konfiguriert.</p>
+                    <p>Vielen Dank!</p>
+                </div>
+                <div style="background-color: #ecf0f1; padding: 15px; border-radius: 5px; margin-top: 20px;">
+                    <p style="margin: 0; color: #7f8c8d; font-size: 12px;">
+                        DEVI Career Solutions GmbH<br>
+                        Diese E-Mail wurde automatisch generiert.
+                    </p>
+                </div>
+            </div>
+        `
     })
 };
 
@@ -225,7 +245,7 @@ app.post('/api/contact', async (req, res) => {
             html: emailTemplate.html
         };
         
-        await transporter.sendMail(mailOptions);
+        await defaultTransporter.sendMail(mailOptions);
         
         // Send confirmation to user
         const confirmationMailOptions = {
@@ -257,7 +277,7 @@ app.post('/api/contact', async (req, res) => {
             `
         };
         
-        await transporter.sendMail(confirmationMailOptions);
+        await defaultTransporter.sendMail(confirmationMailOptions);
         
         res.json({ 
             success: true, 
@@ -307,7 +327,7 @@ app.post('/api/application', async (req, res) => {
             html: confirmationTemplate.html
         };
         
-        await transporter.sendMail(confirmationMailOptions);
+        await defaultTransporter.sendMail(confirmationMailOptions);
         
         // Send notification to admin
         const notificationTemplate = emailTemplates.newApplicationNotification(emailData);
@@ -318,7 +338,7 @@ app.post('/api/application', async (req, res) => {
             html: notificationTemplate.html
         };
         
-        await transporter.sendMail(notificationMailOptions);
+        await defaultTransporter.sendMail(notificationMailOptions);
         
         res.json({ 
             success: true, 
@@ -386,7 +406,7 @@ app.post('/api/newsletter', async (req, res) => {
             `
         };
         
-        await transporter.sendMail(mailOptions);
+        await defaultTransporter.sendMail(mailOptions);
         
         res.json({ 
             success: true, 
@@ -401,6 +421,47 @@ app.post('/api/newsletter', async (req, res) => {
         });
     }
 });
+
+// New endpoint for testing email settings
+app.post('/api/test-email', async (req, res) => {
+    const { smtp_host, smtp_port, smtp_secure, smtp_user, smtp_pass, admin_email } = req.body;
+
+    if (!smtp_host || !smtp_port || !smtp_user || !smtp_pass || !admin_email) {
+        return res.status(400).json({ success: false, message: 'Alle SMTP-Felder und Admin-E-Mail sind erforderlich.' });
+    }
+
+    try {
+        const testTransporter = nodemailer.createTransport({
+            host: smtp_host,
+            port: parseInt(smtp_port),
+            secure: smtp_secure === 'true',
+            auth: {
+                user: smtp_user,
+                pass: smtp_pass
+            },
+            tls: {
+                rejectUnauthorized: false // Important for some self-signed certs or specific server setups
+            }
+        });
+
+        await testTransporter.verify(); // Verify connection
+
+        const mailOptions = {
+            from: `"DEVI CMS Test" <${smtp_user}>`,
+            to: admin_email,
+            subject: emailTemplates.testEmail(admin_email).subject,
+            html: emailTemplates.testEmail(admin_email).html
+        };
+
+        await testTransporter.sendMail(mailOptions);
+        res.json({ success: true, message: 'Test-E-Mail erfolgreich gesendet!' });
+
+    } catch (error) {
+        console.error('Test email sending error:', error);
+        res.status(500).json({ success: false, message: `Fehler beim Senden der Test-E-Mail: ${error.message}` });
+    }
+});
+
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -420,4 +481,4 @@ app.listen(PORT, () => {
     console.log(`DEVI Email Server läuft auf Port ${PORT}`);
     console.log(`SMTP Host: ${process.env.SMTP_HOST}:${process.env.SMTP_PORT}`);
     console.log(`Admin Email: ${process.env.ADMIN_EMAIL}`);
-}); 
+});

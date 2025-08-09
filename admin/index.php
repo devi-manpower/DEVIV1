@@ -20,6 +20,7 @@ $pages = getPages();
 // $jobs = getJobs(); // No longer needed for initial render, JS will fetch
 // $applications = getApplications(); // No longer needed for initial render, JS will fetch
 // $media = getMedia(); // No longer needed for initial render, JS will fetch
+// $settings = getSettings(); // No longer needed for initial render, JS will fetch
 
 ?>
 <!DOCTYPE html>
@@ -558,7 +559,7 @@ $pages = getPages();
                     <p>Konfigurieren Sie die allgemeinen Website-Einstellungen und CMS-Optionen.</p>
                 </div>
                 <div class="section-actions">
-                    <button class="btn btn-primary" form="settings-form"><i class="fas fa-save"></i> Einstellungen speichern</button>
+                    <button type="submit" class="btn btn-primary" form="settings-form"><i class="fas fa-save"></i> Einstellungen speichern</button>
                 </div>
             </div>
             <div class="settings-container">
@@ -616,6 +617,12 @@ $pages = getPages();
                             <label for="smtp_port">SMTP Port</label>
                             <input type="number" id="smtp_port" name="smtp_port">
                         </div>
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="smtp_secure" name="smtp_secure" value="1">
+                                <span>SSL/TLS (Secure) verwenden</span>
+                            </label>
+                        </div>
                         <div class="form-group">
                             <label for="smtp_user">SMTP Benutzername</label>
                             <input type="text" id="smtp_user" name="smtp_user">
@@ -655,6 +662,7 @@ $pages = getPages();
             loadJobs(); // Load jobs dynamically
             loadApplications(); // Load applications dynamically
             loadMedia(); // Load media dynamically
+            loadSettings(); // Load settings dynamically
         });
     </script>
 </body>

@@ -90,23 +90,23 @@ function setupEventListeners() {
 
 // Sektionen anzeigen/verstecken
 function showSection(sectionName) {
-    // Alle Sektionen verstecken
+    // All sections hide
     document.querySelectorAll('.admin-section').forEach(section => {
         section.classList.remove('active');
     });
     
-    // Alle Navigation-Links deaktivieren
+    // All navigation links deactivate
     document.querySelectorAll('.admin-menu li').forEach(li => {
         li.classList.remove('active');
     });
     
-    // Gewünschte Sektion anzeigen
+    // Show desired section
     const targetSection = document.getElementById(sectionName);
     if (targetSection) {
         targetSection.classList.add('active');
     }
     
-    // Navigation-Link aktivieren
+    // Activate navigation link
     const navLink = document.querySelector(`[href="#${sectionName}"]`);
     if (navLink) {
         navLink.parentElement.classList.add('active');
@@ -114,7 +114,7 @@ function showSection(sectionName) {
     
     currentSection = sectionName;
     
-    // Sektion-spezifische Initialisierung
+    // Section-specific initialization
     switch(sectionName) {
         case 'dashboard':
             loadDashboardData();
@@ -140,39 +140,38 @@ function showSection(sectionName) {
     }
 }
 
-// Dashboard Daten laden
+// Dashboard Data Load
 function loadDashboardData() {
-    // Statistik-Karten aktualisieren
+    // Update statistics cards
     updateDashboardStats();
     
-    // Letzte Aktivitäten laden
+    // Load recent activities
     loadRecentActivities();
     
-    // Schnellzugriff-Buttons
+    // Setup quick access buttons
     setupQuickActions();
 }
 
-// Dashboard Statistiken aktualisieren
+// Update Dashboard Statistics
 function updateDashboardStats() {
-    // Here, we would fetch real stats from the backend
-    // For now, keep the placeholder or remove if not needed immediately
-    const stats = {
-        pages: 0, // Will be updated by loadPages
-        news: 0, // Will be updated by loadNews
-        jobs: 0, // Will be updated by loadJobs
-        applications: 0 // Will be updated by loadApplications
-    };
-    
-    // Update stat cards
-    Object.keys(stats).forEach(key => {
-        const element = document.querySelector(`[data-stat="${key}"]`);
-        if (element) {
-            element.textContent = stats[key];
-        }
+    // Fetch actual counts from backend for dashboard stats
+    Promise.all([
+        fetch('functions.php?action=get_pages').then(res => res.json()),
+        fetch('functions.php?action=get_news').then(res => res.json()),
+        fetch('functions.php?action=get_jobs').then(res => res.json()),
+        fetch('functions.php?action=get_applications').then(res => res.json())
+    ]).then(([pagesData, newsData, jobsData, applicationsData]) => {
+        if (pagesData.success) updateDashboardStat('pages', pagesData.pages.length);
+        if (newsData.success) updateDashboardStat('news', newsData.news.length);
+        if (jobsData.success) updateDashboardStat('jobs', jobsData.jobs.length);
+        if (applicationsData.success) updateDashboardStat('applications', applicationsData.applications.length);
+    }).catch(error => {
+        console.error('Error fetching dashboard stats:', error);
+        showNotification('Fehler beim Laden der Dashboard-Statistiken.', 'error');
     });
 }
 
-// Letzte Aktivitäten laden
+// Load Recent Activities
 function loadRecentActivities() {
     const activityList = document.querySelector('.activity-list');
     if (activityList) {
@@ -180,7 +179,7 @@ function loadRecentActivities() {
     }
 }
 
-// Schnellzugriff-Buttons Setup
+// Setup Quick Access Buttons
 function setupQuickActions() {
     document.querySelectorAll('.quick-action').forEach(action => {
         action.addEventListener('click', function(e) {
@@ -191,7 +190,7 @@ function setupQuickActions() {
     });
 }
 
-// Seiten verwalten
+// Manage Pages
 function loadPages() {
     fetch('functions.php?action=get_pages')
         .then(response => response.json())
@@ -246,7 +245,7 @@ function escapeHtml(unsafe) {
         .replace(/'/g, "&#039;");
 }
 
-// Seiten-Editor
+// Page Editor
 function showPageEditor() {
     const editor = document.getElementById('page-editor');
     if (editor) {
@@ -356,7 +355,7 @@ function deletePage(pageId, pageTitle) {
     }
 }
 
-// News verwalten
+// Manage News
 function loadNews() {
     fetch('functions.php?action=get_news')
         .then(response => response.json())
@@ -513,7 +512,7 @@ function deleteNews(newsId, newsTitle) {
     }
 }
 
-// Jobs verwalten
+// Manage Jobs
 function loadJobs() {
     fetch('functions.php?action=get_jobs')
         .then(response => response.json())
@@ -691,7 +690,7 @@ function deleteJob(jobId, jobTitle) {
     }
 }
 
-// Bewerbungen verwalten
+// Manage Applications
 function loadApplications(filterStatus = null) {
     let url = 'functions.php?action=get_applications';
     if (filterStatus && filterStatus !== 'all') {
@@ -857,7 +856,7 @@ function updateApplicationStatus(appId, newStatus) {
     });
 }
 
-// Medien verwalten
+// Manage Media
 function loadMedia() {
     fetch('functions.php?action=get_media')
         .then(response => response.json())
@@ -941,7 +940,7 @@ function deleteMedia(mediaId, mediaName) {
     }
 }
 
-// Drag & Drop für Media Upload
+// Drag & Drop for Media Upload
 function setupDragAndDrop() {
     const uploadArea = document.getElementById('upload-area');
     const mediaFilesInput = document.getElementById('media_files');
@@ -1025,12 +1024,116 @@ function handleFileUpload(files) {
     });
 }
 
-// Einstellungen (Placeholder for now, will be updated later)
+// Manage Settings
 function loadSettings() {
-    showNotification('Einstellungen werden geladen...', 'info');
+    fetch('functions.php?action=get_settings')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.settings) {
+                const settings = data.settings;
+                // Populate general settings
+                document.getElementById('site_title').value = settings.site_title?.de || '';
+                document.getElementById('site_description').value = settings.site_description?.de || '';
+                document.getElementById('contact_email').value = settings.contact_email?.de || '';
+                document.getElementById('contact_phone').value = settings.contact_phone?.de || '';
+
+                // Populate CMS settings
+                document.getElementById('items_per_page').value = settings.items_per_page?.de || 10;
+                document.getElementById('auto_save').checked = settings.auto_save?.de === '1';
+                document.getElementById('backup_enabled').checked = settings.backup_enabled?.de === '1';
+
+                // Populate Email settings
+                document.getElementById('smtp_host').value = settings.smtp_host?.de || '';
+                document.getElementById('smtp_port').value = settings.smtp_port?.de || 587;
+                document.getElementById('smtp_user').value = settings.smtp_user?.de || '';
+                document.getElementById('smtp_pass').value = settings.smtp_pass?.de || ''; // Password might not be returned for security
+                document.getElementById('admin_email').value = settings.admin_email?.de || '';
+                document.getElementById('smtp_secure').checked = settings.smtp_secure?.de === '1';
+
+                showNotification('Einstellungen erfolgreich geladen.', 'success');
+            } else {
+                showNotification('Fehler beim Laden der Einstellungen: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching settings:', error);
+            showNotification('Netzwerkfehler beim Laden der Einstellungen.', 'error');
+        });
 }
 
-// Formular-Handler
+function saveSettings(form) {
+    const formData = new FormData(form);
+    formData.append('action', 'save_settings');
+    formData.append('csrf_token', document.getElementById('csrf_token').value);
+
+    // Manually add checkbox values if not checked (FormData only includes checked checkboxes)
+    if (!document.getElementById('auto_save').checked) {
+        formData.append('auto_save', '0');
+    }
+    if (!document.getElementById('backup_enabled').checked) {
+        formData.append('backup_enabled', '0');
+    }
+    if (!document.getElementById('smtp_secure').checked) {
+        formData.append('smtp_secure', '0');
+    }
+
+    fetch('functions.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Einstellungen erfolgreich gespeichert!', 'success');
+        } else {
+            showNotification('Fehler beim Speichern der Einstellungen: ' + data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error saving settings:', error);
+        showNotification('Netzwerkfehler beim Speichern der Einstellungen.', 'error');
+    });
+}
+
+function testEmailSettings() {
+    const testResultsDiv = document.getElementById('email-test-results');
+    testResultsDiv.style.display = 'block';
+    testResultsDiv.className = 'email-test-results email-test-info';
+    testResultsDiv.innerHTML = 'E-Mail-Einstellungen werden getestet...';
+
+    const formData = new FormData();
+    formData.append('action', 'test_email_settings');
+    formData.append('csrf_token', document.getElementById('csrf_token').value);
+    formData.append('smtp_host', document.getElementById('smtp_host').value);
+    formData.append('smtp_port', document.getElementById('smtp_port').value);
+    formData.append('smtp_user', document.getElementById('smtp_user').value);
+    formData.append('smtp_pass', document.getElementById('smtp_pass').value);
+    formData.append('admin_email', document.getElementById('admin_email').value);
+    formData.append('smtp_secure', document.getElementById('smtp_secure').checked ? '1' : '0');
+
+    fetch('functions.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            testResultsDiv.className = 'email-test-results email-test-success';
+            testResultsDiv.innerHTML = data.message;
+        } else {
+            testResultsDiv.className = 'email-test-results email-test-error';
+            testResultsDiv.innerHTML = data.message;
+        }
+    })
+    .catch(error => {
+        console.error('Error testing email settings:', error);
+        testResultsDiv.className = 'email-test-results email-test-error';
+        testResultsDiv.innerHTML = 'Netzwerkfehler beim Testen der E-Mail-Einstellungen.';
+    });
+}
+
+
+// Form Handler
 function handleFormSubmit(e) {
     e.preventDefault();
     
@@ -1065,91 +1168,12 @@ function handleFormSubmit(e) {
             // This case is handled by handleFileUpload directly now
             break;
         case 'save_settings':
-            showNotification('Einstellungen-Speicherung nicht implementiert.', 'info');
+            saveSettings(form);
             break;
         default:
             showNotification('Unbekannte Formularaktion.', 'error');
             break;
     }
-}
-
-function savePage(form) {
-    const formData = new FormData(form);
-    // Add ID if editing existing item
-    if (currentEditingItem && currentEditingItem.id) {
-        formData.append('id', currentEditingItem.id);
-    }
-    formData.append('csrf_token', document.getElementById('csrf_token').value);
-
-    fetch('functions.php', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            showNotification('Seite erfolgreich gespeichert', 'success');
-            closePageEditor();
-        } else {
-            showNotification('Fehler beim Speichern der Seite: ' + data.message, 'error');
-        }
-    })
-    .catch(error => {
-        console.error('Error saving page:', error);
-        showNotification('Netzwerkfehler beim Speichern der Seite.', 'error');
-    });
-}
-
-function saveNews(form) {
-    const formData = new FormData(form);
-    if (currentEditingItem && currentEditingItem.id) {
-        formData.append('id', currentEditingItem.id);
-    }
-    formData.append('csrf_token', document.getElementById('csrf_token').value);
-
-    fetch('functions.php', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            showNotification('News-Artikel erfolgreich gespeichert', 'success');
-            closeNewsEditor();
-        } else {
-            showNotification('Fehler beim Speichern des News-Artikels: ' + data.message, 'error');
-        }
-    })
-    .catch(error => {
-        console.error('Error saving news:', error);
-        showNotification('Netzwerkfehler beim Speichern des News-Artikels.', 'error');
-    });
-}
-
-function saveJob(form) {
-    const formData = new FormData(form);
-    if (currentEditingItem && currentEditingItem.id) {
-        formData.append('id', currentEditingItem.id);
-    }
-    formData.append('csrf_token', document.getElementById('csrf_token').value);
-
-    fetch('functions.php', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            showNotification('Job erfolgreich gespeichert', 'success');
-            closeJobEditor();
-        } else {
-            showNotification('Fehler beim Speichern des Jobs: ' + data.message, 'error');
-        }
-    })
-    .catch(error => {
-        console.error('Error saving job:', error);
-        showNotification('Netzwerkfehler beim Speichern des Jobs.', 'error');
-    });
 }
 
 // Auto-Save
@@ -1168,7 +1192,7 @@ function setupAutoSave() {
     });
 }
 
-// Modal-Funktionen
+// Modal Functions
 function showModal(title, content) {
     const modal = document.createElement('div');
     modal.className = 'modal';
@@ -1186,12 +1210,12 @@ function showModal(title, content) {
     
     document.body.appendChild(modal);
     
-    // Schließen-Button
+    // Close button
     modal.querySelector('.modal-close').addEventListener('click', () => {
         closeModal();
     });
     
-    // Außerhalb klicken zum Schließen
+    // Click outside to close
     modal.addEventListener('click', (e) => {
         if (e.target === modal) {
             closeModal();
@@ -1220,7 +1244,7 @@ function showNotification(message, type = 'info') {
     
     document.body.appendChild(notification);
     
-    // Automatisch nach 5 Sekunden entfernen
+    // Auto-remove after 5 seconds
     setTimeout(() => {
         if (notification.parentElement) {
             notification.remove();
@@ -1228,7 +1252,7 @@ function showNotification(message, type = 'info') {
     }, 5000);
 }
 
-// Hilfsfunktionen
+// Helper Functions
 function getStatusClass(status) {
     const statusClasses = {
         'active': 'active',
@@ -1273,7 +1297,7 @@ function updateDashboardStat(key, value) {
 
 // Keyboard Shortcuts
 function handleKeyboardShortcuts(e) {
-    // Ctrl/Cmd + S für Speichern
+    // Ctrl/Cmd + S for Save
     if ((e.ctrlKey || e.metaKey) && e.key === 's') {
         e.preventDefault();
         const activeForm = document.querySelector('.editor-form');
@@ -1282,12 +1306,12 @@ function handleKeyboardShortcuts(e) {
         }
     }
     
-    // Escape für Modal schließen
+    // Escape to close modal
     if (e.key === 'Escape') {
         closeModal();
     }
     
-    // Strg + N für neue Seite/News/Job
+    // Ctrl + N for new Page/News/Job
     if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
         e.preventDefault();
         switch(currentSection) {
@@ -1325,12 +1349,12 @@ function switchLanguage(lang) {
 }
 
 
-// Export für globale Verwendung
+// Export for global use
 window.showSection = showSection;
 window.showPageEditor = showPageEditor;
 window.closePageEditor = closePageEditor;
 window.editPage = editPage;
-window.deletePage = deletePage; // Added deletePage to global scope
+window.deletePage = deletePage;
 window.showNewsEditor = showNewsEditor;
 window.closeNewsEditor = closeNewsEditor;
 window.editNews = editNews;
@@ -1343,4 +1367,5 @@ window.filterApplications = filterApplications;
 window.copyMediaUrl = copyMediaUrl;
 window.deleteMedia = deleteMedia;
 window.showNotification = showNotification;
-window.switchLanguage = switchLanguage; // Export for global use
+window.switchLanguage = switchLanguage;
+window.testEmailSettings = testEmailSettings; // Export for global use

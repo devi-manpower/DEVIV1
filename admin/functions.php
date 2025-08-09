@@ -572,6 +572,144 @@ function deleteMedia($id, $csrf_token) {
     }
 }
 
+// --- Settings Management Functions ---
+
+function getSettings() {
+    global $pdo;
+    try {
+        $stmt = $pdo->query("SELECT setting_key, value_de, value_vn FROM settings");
+        $settings = [];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $settings[$row['setting_key']] = [
+                'de' => $row['value_de'],
+                'vn' => $row['value_vn']
+            ];
+        }
+        return $settings;
+    } catch (PDOException $e) {
+        error_log("Error fetching settings: " . $e->getMessage());
+        return [];
+    }
+}
+
+function saveSettings($data, $csrf_token) {
+    global $pdo;
+
+    // Validate CSRF token
+    if (!validateCsrfToken($csrf_token)) {
+        return ['success' => false, 'message' => 'CSRF token invalid.'];
+    }
+
+    try {
+        $pdo->beginTransaction();
+
+        // Define expected settings keys and their types/defaults
+        $expectedSettings = [
+            'site_title' => ['type' => 'text', 'default' => ''],
+            'site_description' => ['type' => 'text', 'default' => ''],
+            'contact_email' => ['type' => 'email', 'default' => ''],
+            'contact_phone' => ['type' => 'text', 'default' => ''],
+            'items_per_page' => ['type' => 'int', 'default' => 10],
+            'auto_save' => ['type' => 'bool', 'default' => false],
+            'backup_enabled' => ['type' => 'bool', 'default' => false],
+            'smtp_host' => ['type' => 'text', 'default' => ''],
+            'smtp_port' => ['type' => 'int', 'default' => 587],
+            'smtp_user' => ['type' => 'text', 'default' => ''],
+            'smtp_pass' => ['type' => 'text', 'default' => ''],
+            'admin_email' => ['type' => 'email', 'default' => ''],
+            'smtp_secure' => ['type' => 'bool', 'default' => false] // Added for secure connection
+        ];
+
+        foreach ($expectedSettings as $key => $props) {
+            $value_de = isset($data[$key]) ? sanitizeInput($data[$key]) : $props['default'];
+            $value_vn = isset($data[$key . '_vn']) ? sanitizeInput($data[$key . '_vn']) : $props['default']; // Assuming _vn suffix for Vietnamese
+
+            // Handle boolean values from checkboxes
+            if ($props['type'] === 'bool') {
+                $value_de = (isset($data[$key]) && $data[$key] == '1') ? '1' : '0';
+                $value_vn = $value_de; // For boolean settings, usually same for both languages
+            }
+            // Handle integer values
+            if ($props['type'] === 'int') {
+                $value_de = (int)$value_de;
+                $value_vn = (int)$value_vn;
+            }
+
+            $stmt = $pdo->prepare("INSERT INTO settings (setting_key, value_de, value_vn, updated_at) VALUES (:setting_key, :value_de, :value_vn, NOW()) ON DUPLICATE KEY UPDATE value_de = :value_de_update, value_vn = :value_vn_update, updated_at = NOW()");
+            $stmt->bindParam(':setting_key', $key);
+            $stmt->bindParam(':value_de', $value_de);
+            $stmt->bindParam(':value_vn', $value_vn);
+            $stmt->bindParam(':value_de_update', $value_de);
+            $stmt->bindParam(':value_vn_update', $value_vn);
+            $stmt->execute();
+        }
+
+        $pdo->commit();
+        return ['success' => true, 'message' => 'Settings saved successfully.'];
+    } catch (PDOException $e) {
+        $pdo->rollBack();
+        error_log("Error saving settings: " . $e->getMessage());
+        return ['success' => false, 'message' => 'Database error: ' . $e->getMessage()];
+    }
+}
+
+function testEmailSettings($data, $csrf_token) {
+    // This function will make an internal request to the Node.js server
+    // to test the SMTP connection.
+    
+    if (!validateCsrfToken($csrf_token)) {
+        return ['success' => false, 'message' => 'CSRF token invalid.'];
+    }
+
+    $smtp_host = sanitizeInput($data['smtp_host']);
+    $smtp_port = (int)sanitizeInput($data['smtp_port']);
+    $smtp_user = sanitizeInput($data['smtp_user']);
+    $smtp_pass = $data['smtp_pass']; // Password should not be sanitized with htmlspecialchars
+    $admin_email = sanitizeInput($data['admin_email']);
+    $smtp_secure = isset($data['smtp_secure']) && $data['smtp_secure'] == '1' ? 'true' : 'false';
+
+    if (empty($smtp_host) || empty($smtp_port) || empty($smtp_user) || empty($smtp_pass) || empty($admin_email)) {
+        return ['success' => false, 'message' => 'Alle SMTP-Felder und Admin-E-Mail sind erforderlich.'];
+    }
+
+    $postData = json_encode([
+        'smtp_host' => $smtp_host,
+        'smtp_port' => $smtp_port,
+        'smtp_secure' => $smtp_secure,
+        'smtp_user' => $smtp_user,
+        'smtp_pass' => $smtp_pass,
+        'admin_email' => $admin_email
+    ]);
+
+    $ch = curl_init('http://localhost:3000/api/test-email'); // Assuming Node.js server runs on port 3000
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $postData);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        'Content-Type: application/json',
+        'Content-Length: ' . strlen($postData)
+    ]);
+    
+    $response = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlError = curl_error($ch);
+    curl_close($ch);
+
+    if ($response === false) {
+        error_log("cURL error for test-email: " . $curlError);
+        return ['success' => false, 'message' => 'Verbindungsfehler zum E-Mail-Testserver: ' . $curlError];
+    }
+
+    $result = json_decode($response, true);
+
+    if ($httpCode >= 200 && $httpCode < 300 && $result['success']) {
+        return ['success' => true, 'message' => $result['message']];
+    } else {
+        $errorMessage = $result['message'] ?? 'Unbekannter Fehler beim E-Mail-Test.';
+        return ['success' => false, 'message' => $errorMessage];
+    }
+}
+
 
 // Handle AJAX requests
 if (isset($_POST['action'])) {
@@ -615,6 +753,14 @@ if (isset($_POST['action'])) {
             $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
             $csrf_token = $_POST['csrf_token'] ?? '';
             echo json_encode(deleteMedia($id, $csrf_token));
+            break;
+        case 'save_settings':
+            $csrf_token = $_POST['csrf_token'] ?? '';
+            echo json_encode(saveSettings($_POST, $csrf_token));
+            break;
+        case 'test_email_settings':
+            $csrf_token = $_POST['csrf_token'] ?? '';
+            echo json_encode(testEmailSettings($_POST, $csrf_token));
             break;
         default:
             echo json_encode(['success' => false, 'message' => 'Invalid action.']);
@@ -679,6 +825,9 @@ if (isset($_GET['action'])) {
             break;
         case 'get_media':
             echo json_encode(['success' => true, 'media' => getMedia()]);
+            break;
+        case 'get_settings':
+            echo json_encode(['success' => true, 'settings' => getSettings()]);
             break;
         default:
             echo json_encode(['success' => false, 'message' => 'Invalid action.']);
